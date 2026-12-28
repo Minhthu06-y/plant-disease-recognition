@@ -1,0 +1,13 @@
+model_key,model,subset,n,num_classes,acc,macro_p,macro_r,macro_f1,weighted_f1
+vgg_cnn_raw,VGG-CNN (PV Raw),Outdoor Combined (462),462,13,15.58,12.9,13.83,10.91,11.53
+vgg_cnn_raw,VGG-CNN (PV Raw),PlantDoc (118),118,12,23.73,28.2,23.9,19.19,19.92
+vgg_cnn_raw,VGG-CNN (PV Raw),PlantWild (344),344,13,12.79,8.41,10.84,7.81,8.32
+vgg_cnn_se_v2,VGG-CNN-SE (Mixed v2),Outdoor Combined (462),462,13,28.79,30.42,27.46,26.23,27.1
+vgg_cnn_se_v2,VGG-CNN-SE (Mixed v2),PlantDoc (118),118,12,38.98,49.85,36.07,36.57,39.4
+vgg_cnn_se_v2,VGG-CNN-SE (Mixed v2),PlantWild (344),344,13,25.29,25.59,24.68,22.65,23.24
+vgg16_tl_v3,VGG16-BN TL (Mixed v3),Outdoor Combined (462),462,13,59.74,60.99,59.84,59.75,59.64
+vgg16_tl_v3,VGG16-BN TL (Mixed v3),PlantDoc (118),118,12,55.08,57.97,54.48,54.27,55.22
+vgg16_tl_v3,VGG16-BN TL (Mixed v3),PlantWild (344),344,13,61.34,61.95,60.43,60.42,61.07
+vgg16_tl_v3_tta,VGG16-BN TL (Mixed v3+TTA),Outdoor Combined (462),462,13,61.9,63.14,62.41,62.18,61.86
+vgg16_tl_v3_tta,VGG16-BN TL (Mixed v3+TTA),PlantDoc (118),118,12,59.32,63.54,59.85,59.75,59.71
+vgg16_tl_v3_tta,VGG16-BN TL (Mixed v3+TTA),PlantWild (344),344,13,62.79,63.05,61.98,61.92,62.55

@@ -1,0 +1,6 @@
+filter,pv_macro_f1,pv_delta_pp,outdoor_macro_f1,outdoor_delta_pp
+Baseline (processed_v2),99.46,0.0,62.18,0.0
++ Gaussian (k=5),96.52,-2.95,58.13,-4.05
++ Median (k=5),83.24,-16.22,47.58,-14.61
++ Hist. Eq.,87.67,-11.8,57.15,-5.04
++ CLAHE (clip=2.0),96.12,-3.34,55.04,-7.14

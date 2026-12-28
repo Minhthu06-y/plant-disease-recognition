@@ -1,0 +1,7 @@
+benchmark,single_view_f1,tta_3view_f1,delta_pp
+PV Clean (3.094),99.32,99.46,0.14
+PV Mean Corrupted (11),78.29,78.9,0.61
+PV Severe (4 worst),64.71,65.19,0.47
+Outdoor Combined (462),59.75,62.18,2.43
+PlantDoc (118),54.27,59.75,5.48
+PlantWild (344),60.42,61.92,1.49

@@ -1,0 +1,5 @@
+model,Clean,Brightness,Gaussian Noise,Gaussian Blur,Rotation,Resolution/JPEG,Mean Corrupted,Retention %
+VGG-CNN (PV Raw),96.04,90.45,43.75,58.33,92.72,70.05,70.97,73.89
+VGG-CNN-SE (Mixed v2),97.42,93.95,28.23,55.07,98.11,69.18,68.93,70.76
+VGG16-BN TL (Mixed v3),99.32,99.24,15.85,84.91,98.92,87.8,78.29,78.83
+VGG16-BN TL (Mixed v3+TTA),99.46,99.37,16.47,86.12,99.04,88.65,78.9,79.33
