@@ -1,52 +1,50 @@
-# 4. PHÂN TÍCH KẾT QUẢ THỰC NGHIỆM
+# So sánh kết quả mô hình
 
-Tài liệu này định nghĩa khung phân tích định lượng và nhận xét kết quả cho hai mô hình **`SimpleCNN`** và **`ResNet-18 Improved`** dựa trực tiếp trên 5 file dữ liệu kết quả dưới `results/metrics/` (`training_history.csv`, `training_summary.json`, `evaluation_metrics.json`, `classification_report.txt`, `performance_metrics.json`).
+Các metric dưới đây lấy từ lượt so sánh hiện có trên cùng validation và hai test split của `mixed-v3`, với preprocessing/normalization khai báo cho từng checkpoint. Outdoor macro tính trên 13 lớp có mẫu. `06` được báo single-view và 3-view TTA riêng. Lượt cũ dùng AMP riêng từng model, nên accuracy/F1 là tạm thời; runner đã đổi sang một chế độ AMP chung và sẽ tính lại khi bạn chạy. Latency/FPS cũ đã được gỡ khỏi CSV vì không cùng cấu hình.
 
-> **Trạng thái dữ liệu:** Do bộ checkpoint và kết quả cũ đã được xóa để chạy huấn luyện lại trên mã nguồn đã tinh giản, hiện **chưa có số liệu thực nghiệm mới**. Các mục nhận xét định lượng bên dưới sẽ được điền trực tiếp từ 5 file kết quả sau khi chạy xong `03_cnn.ipynb` và `04_resnet.ipynb` — tuyệt đối không suy đoán hoặc điền số liệu chưa kiểm chứng.
+| Cấu hình | PV Acc / Macro-F1 | Outdoor Acc / Macro-F1 | Checkpoint | Latency / FPS |
+|---|---:|---:|---:|---:|
+| 01 VGG-CNN Raw | 96,61% / 96,04% | 15,58% / 10,91% | 99,53 MiB | Chờ đo AMP chung |
+| 02 VGG-CNN Mixed-v2 | 95,44% / 94,95% | 23,81% / 21,33% | 99,53 MiB | Chờ đo AMP chung |
+| 03 VGG-CNN Focal | 91,69% / 91,55% | 26,41% / 23,19% | 99,53 MiB | Chờ đo AMP chung |
+| 04 VGG-CNN-SE | 97,67% / 97,42% | 28,79% / 26,23% | 18,67 MiB | Chờ đo AMP chung |
+| 05 VGG16-BN TL Mixed-v2 | 99,55% / 99,58% | 43,07% / 41,11% | 56,75 MiB | Chờ đo AMP chung |
+| 06 VGG16-BN Mixed-v3, single-view | 99,29% / 99,32% | 59,74% / 59,75% | 56,75 MiB | Chờ đo AMP chung |
+| 06 VGG16-BN Mixed-v3, 3-view TTA | 99,39% / 99,46% | 61,90% / 62,18% | 56,75 MiB | Chờ đo AMP chung |
 
----
+Latency sẽ được đo lại ở batch 1, 20 warm-up và 100 lượt, cùng chế độ AMP cho tất cả checkpoint. Lượt đo cũ dùng AMP riêng từng model và không được xem là so sánh latency công bằng. Chạy `run_comparison()` trong [notebook 08](../notebooks/08_so_sanh_tong_hop.ipynb) để ghi latency/FPS mới, setup train, audit split và bảng per-class. Hai lớp Outdoor vắng mẫu (`Tomato_Spider_mites_Two_spotted_spider_mite`, `Tomato__Target_Spot`) được ghi `N/A`, support 0; không đưa vào macro.
 
-## 4.1. Phân tích quá trình hội tụ & huấn luyện
-*(Nguồn: `results/metrics/training/training_history.csv` & `training_summary.json`)*
+## Cấu hình train và mức tương đương
 
-- **`SimpleCNN` (`max_epochs=50`, `patience=7`):**
-  - Đánh giá tốc độ giảm của `train_loss`, `val_loss` và tốc độ tăng của `train_accuracy`, `val_accuracy` khi huấn luyện từ đầu.
-  - Xác định `best_epoch`, epoch dừng sớm do Early Stopping và tổng thời gian huấn luyện (`training_time_seconds`).
-- **`ResNet-18 Improved` (`max_epochs=15`, `patience=5`):**
-  - Đánh giá tốc độ hội tụ nhanh ở các epoch đầu nhờ trọng số pretrained ImageNet và lịch giảm LR mượt `CosineAnnealingLR`.
-  - **Lưu ý kỹ thuật khi đọc Loss:** Vì `ResNet-18 Improved` sử dụng `label_smoothing = 0.05`, hàm mất mát có ngưỡng sàn dương (không tiệm cận `0` như CrossEntropy thường). Do đó chỉ đánh giá xu hướng giảm nội bộ của chính `ResNet-18`, **không so sánh trực tiếp trị số loss tuyệt đối giữa hai mô hình**.
+| ID | Dữ liệu train / preprocessing | Pretrained | Ngân sách đã ghi |
+|---|---|---|---|
+| 01 | Raw; resize 224, ImageNet mean/std, TrivialAugmentWide | Không | 30 epoch; AMP tắt; thời gian/GPU không lưu |
+| 02 | Mixed-v2; resize 224, mixed-v2 mean/std, augmentation dùng chung | Không | 30 epoch; AMP tắt; thời gian/GPU không lưu |
+| 03 | Mixed-v2; như 02, focal loss và sampler cân bằng | Không | 30 epoch; AMP tắt; thời gian/GPU không lưu |
+| 04 | Mixed-v2; mixed-v2 mean/std, augmentation dùng chung, SE | Không | 36 epoch; AMP bật; thời gian/GPU không lưu |
+| 05 | Mixed-v2; ImageNet mean/std, augmentation dùng chung | VGG16-BN ImageNet-1K V1 | 30 epoch; AMP bật; thời gian/GPU không lưu |
+| 06 | Mixed-v3; ImageNet mean/std, augmentation dùng chung, outdoor sampler weight 2.5 | VGG16-BN ImageNet-1K V1 | 30 epoch; AMP bật; thời gian/GPU không lưu |
 
----
+Kết quả bảng đầu dùng chung split mixed-v3 nên so sánh được trên cùng ảnh; chuẩn hóa theo checkpoint vẫn khác nhau. Metric lịch sử của 01 lấy từ raw PlantVillage, metric lịch sử 02–05 lấy từ mixed-v2; các số đó không tương đương split với bảng này. Metadata và ghi chú đối chiếu nằm trong `model_setup.csv` và `metric_reference_check.csv` sau khi chạy notebook.
 
-## 4.2. Phân tích Overfitting / Underfitting & Khả năng tổng quát hóa
-*(Nguồn: đối chiếu `training_history.csv`, `training_summary.json` và `evaluation_metrics.json`)*
+## Per-class và robustness
 
-1. **Khoảng cách Train – Validation tại `best_epoch`:** Nếu `|train_accuracy - val_accuracy|` nhỏ (`< 1%`) và `val_loss` không tăng đột biến ở các epoch cuối → mô hình không bị overfitting nặng nhờ `TrainAugmenter`, `Dropout`, `weight_decay` và `Early Stopping`.
-2. **Khoảng cách Validation – Test:** Đối chiếu `best_validation_accuracy` / `best_validation_macro_f1` với `accuracy` / `macro_f1` trên `3.094` ảnh Test độc lập để xác nhận mô hình tổng quát hóa ổn định sang dữ liệu chưa từng thấy.
+F1 trên test PlantVillage của `06 + TTA` từ 97,96% đến 100%; lớp thấp nhất là `Tomato_Early_blight` (support 150). Trên Outdoor, F1 lớp có mẫu từ 37,29% đến 78,87%; thấp nhất là `Tomato_Septoria_leaf_spot`. Xem [metric theo lớp](../results/metrics/model_comparison/per_class_f1.csv) và [bảng Outdoor](../results/metrics/confusion_matrix/vgg16-tl-mixed-v3-tta_test_outdoor_per_class_metrics.csv).
 
----
+Robustness hiện có số liệu cho các cấu hình đã chạy trước đây; `N/A` nghĩa là chưa đo, không phải điểm 0.
 
-## 4.3. Phân tích hiệu năng phân loại tổng thể & theo từng lớp
-*(Nguồn: `results/metrics/evaluation/evaluation_metrics.json` & `classification_report.txt`)*
+| Cấu hình | Mean corrupted Macro-F1 | Retention | Outdoor Macro-F1 |
+|---|---:|---:|---:|
+| 01 VGG-CNN Raw | 70,97% | 73,89% | 10,91% |
+| 02 VGG-CNN Mixed-v2 | N/A | N/A | N/A |
+| 03 VGG-CNN Focal | N/A | N/A | N/A |
+| 04 VGG-CNN-SE | 68,93% | 70,76% | 26,23% |
+| 05 VGG16-BN TL Mixed-v2 | N/A | N/A | N/A |
+| 06 VGG16-BN Mixed-v3, single-view | 78,29% | 78,83% | 59,75% |
+| 06 VGG16-BN Mixed-v3, 3-view TTA | 78,90% | 79,33% | 62,18% |
 
-- **Tổng thể:** So sánh `accuracy`, `macro_precision`, `macro_recall`, `macro_f1`, `weighted_f1`; đối chiếu `macro_f1` với `weighted_f1` để kiểm tra tính công bằng trên các lớp ít mẫu. Quy đổi chênh lệch độ chính xác sang **số ảnh dự đoán sai thực tế** trên `3.094` mẫu Test ($\text{số lỗi} \approx \text{round}((1 - \text{accuracy}) \times 3094)$).
-- **Theo từng lớp (`classification_report.txt`):**
-  - Ghi nhận các lớp đạt `F1 ≈ 1.000` (kèm lưu ý thống kê đối với lớp ít mẫu như `Potato___healthy` có `support = 23`).
-  - Phân tích các lớp có F1 thấp nhất (thường thuộc nhóm bệnh đốm lá trên cà chua có triệu chứng gần giống nhau như `Tomato_Early_blight`, `Tomato_Late_blight`, `Tomato__Target_Spot`, `Tomato_Septoria_leaf_spot`), phân biệt lỗi do `Precision` thấp hay `Recall` thấp.
+Corruption suite gồm 11 mức brightness, Gaussian noise, blur, rotation và resolution/JPEG trên PlantVillage. Noise Gaussian là điểm yếu rõ nhất của 06 + TTA (Macro-F1 16,47%). [Báo cáo robustness chi tiết](ROBUSTNESS_2_5_EVALUATION.md). Notebook 07 đã được mở rộng để đo đủ sáu checkpoint; các ô output hiện có chưa được chạy lại.
 
----
+## Chọn mô hình demo
 
-## 4.4. Phân tích đánh đổi Độ chính xác – Tốc độ – Tài nguyên
-*(Nguồn: `results/metrics/performance/performance_metrics.json`)*
-
-- Đối chiếu trực tiếp giữa hai mô hình trên cùng điều kiện `benchmark_conditions` (`batch_size=1`, `224×224`, cùng thiết bị):
-  - **Quy mô:** `SimpleCNN` (`392.751` tham số) nhẹ hơn `~28,5×` so với `ResNet-18 Improved` (`11.184.207` tham số); đối chiếu `model_size_mb` thực tế của 2 file `.pth`.
-  - **Tốc độ:** Đối chiếu `inference_time_ms_per_image`, `fps` và `training_time_seconds` để nhận xét tính phù hợp khi triển khai thực tế trên ứng dụng Streamlit (`app/app.py`).
-
----
-
-## 4.5. Nhận xét bối cảnh dữ liệu & giới hạn thực nghiệm
-
-1. **Bối cảnh độ chính xác cao trên PlantVillage (nếu đạt `99.x%` hoặc có lớp `Precision = 1.0000`):** Ảnh PlantVillage được chụp trong điều kiện phòng thí nghiệm (1 lá đơn đặt phẳng trên nền trơn, ánh sáng ổn định), nên độ chính xác cao là kết quả bình thường và nhất quán với các công trình công bố trên cùng bộ dữ liệu; tuy nhiên **không đồng nghĩa** mô hình sẽ giữ nguyên mức điểm này trên ảnh chụp ngoài đồng ruộng thực tế (nền phức tạp, nhiều lá chồng lấp, ánh sáng thay đổi).
-2. **Giới hạn kiểm tra trùng lặp:** Quy trình chia tập đã loại ảnh trùng byte 100% bằng mã băm MD5 (`train ∩ val ∩ test = 0`), nhưng chưa kiểm tra các ảnh gần trùng (*near-duplicates*) có thể tồn tại trong PlantVillage gốc.
-3. **Giới hạn đánh giá cải tiến:** Vì không thực hiện Ablation Study tách riêng từng kỹ thuật, kết quả phản ánh hiệu quả tổng thể của tổ hợp cải tiến trên `ResNet-18 Improved` so với `SimpleCNN`.
+Chọn trước theo macro-F1 validation trên mixed-v3: giữ các cấu hình cách điểm cao nhất không quá 1 điểm phần trăm, rồi ưu tiên latency batch 1 thấp hơn và checkpoint nhỏ hơn. Theo validation hiện có, 06 single-view chỉ kém 06 TTA khoảng 0,05 điểm phần trăm; vì chỉ cần một forward thay vì ba, đề xuất **06 single-view làm mặc định demo** và để **TTA làm chế độ tùy chọn ngoài thực địa**. Con số latency/FPS tuyệt đối sẽ được chốt sau lượt AMP chung. Tiêu chí này không dùng test để chọn.

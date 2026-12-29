@@ -2,6 +2,8 @@
 
 > Báo cáo tổng hợp kết quả thực nghiệm Mục 2.5 (25 điểm) chạy từ notebook [07_robustness_ablation.ipynb](../notebooks/07_robustness_ablation.ipynb) (inference-only trên GPU T4 Colab, không huấn luyện lại).
 
+> Các bảng số hiện có của mục robustness được đo trên 01, 04 và 06 (single-view/TTA); 02, 03 và 05 chưa đo. Notebook 07 đã được mở rộng để chạy đủ sáu checkpoint, nhưng output cần được tạo lại trước khi điền các ô N/A.
+
 ## 1. Thiết lập thực nghiệm
 
 - **3 mô hình đại diện chốt báo cáo** (nạp trọng số gốc `strict=True` từ `model/outputs/`):
