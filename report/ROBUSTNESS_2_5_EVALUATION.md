@@ -2,14 +2,12 @@
 
 > Báo cáo tổng hợp kết quả thực nghiệm Mục 2.5 (25 điểm) chạy từ notebook [07_robustness_ablation.ipynb](../notebooks/07_robustness_ablation.ipynb) (inference-only trên GPU T4 Colab, không huấn luyện lại).
 
-> Các bảng số hiện có của mục robustness được đo trên 01, 04 và 06 (single-view/TTA); 02, 03 và 05 chưa đo. Notebook 07 đã được mở rộng để chạy đủ sáu checkpoint, nhưng output cần được tạo lại trước khi điền các ô N/A.
-
 ## 1. Thiết lập thực nghiệm
 
-- **3 mô hình đại diện chốt báo cáo** (nạp trọng số gốc `strict=True` từ `model/outputs/`):
-  1. `#1 VGG-CNN (PV Raw)` — `26.09M` tham số, `norm="imagenet"`, huấn luyện trên `data_splits_raw.zip`.
-  2. `#4 VGG-CNN-SE (Mixed v2)` — `4.88M` tham số, `norm="mixed_v2"`, huấn luyện trên `data_splits_mixed_v2.zip`.
-  3. `#6 VGG16-BN TL (Mixed v3)` & **`#6 + 3-view TTA`** — `14.86M` tham số, `norm="imagenet"`, huấn luyện trên `data_splits_mixed_v3.zip` (dùng chung trọng số).
+- **3 mô hình đại diện ứng với 3 kiến trúc chốt báo cáo** (từ lộ trình 6 phiên bản trong [`model/so-sanh.md`](../model/so-sanh.md), nạp trọng số gốc `strict=True` từ `model/outputs/`):
+  1. `#1 VGG-CNN (PV Raw)` — `26.09M` tham số (`99.53 MB`), `norm="imagenet"`, huấn luyện trên `data_splits_raw.zip`.
+  2. `#5 VGG-CNN-SE (Mixed v3)` — `4.88M` tham số (`18.68 MB`), `norm="mixed_v3"`, huấn luyện trên `data_splits_mixed_v3.zip`.
+  3. **`#6 EfficientNet-B0 TL (Mixed v3)`** — `4.34M` tham số (`16.85 MB`), `norm="imagenet"`, huấn luyện trên `data_splits_mixed_v3.zip` (**mô hình chốt cuối**, Single-view) — kèm phiên bản ablation **`#6 + 3-view TTA`**.
 - **2 tập kiểm thử chuẩn** (từ `data_splits_mixed_v3.zip`):
   - `test_plantvillage`: **3.094 ảnh**, 15 lớp (ảnh phòng thí nghiệm sạch, dùng cho Exp 1 & Exp 3).
   - `test_outdoor`: **462 ảnh**, 13 lớp = **118** ảnh `plantdoc__` (12 lớp) + **344** ảnh `plantwild__` (13 lớp), ánh xạ về hệ 15 lớp chuẩn.
@@ -24,16 +22,16 @@
 | Mô hình | Clean | Brightness | Gaussian Noise | Gaussian Blur | Rotation | Resolution/JPEG | Mean Corrupted | Retention % |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | `#1 VGG-CNN (PV Raw)` | 96.04% | 90.45% | **43.75%** | 58.33% | 92.72% | 70.05% | 70.97% | 73.89% |
-| `#4 VGG-CNN-SE (Mixed v2)` | 97.42% | 93.95% | 28.23% | 55.07% | 98.11% | 69.18% | 68.93% | 70.76% |
-| `#6 VGG16-BN TL (Mixed v3)` | 99.32% | 99.24% | 15.85% | 84.91% | 98.92% | 87.80% | 78.29% | 78.83% |
-| **`#6 VGG16-BN TL (Mixed v3+TTA)`** | **99.46%** | **99.37%** | 16.47% | **86.12%** | **99.04%** | **88.65%** | **78.90%** | **79.33%** |
+| `#5 VGG-CNN-SE (Mixed v3)` | 97.37% | 92.32% | 18.50% | 57.28% | 98.11% | 71.10% | 67.80% | 69.63% |
+| **`#6 EfficientNet-B0 TL (Mixed v3)`** | 99.28% | 98.54% | 19.51% | 83.48% | 98.79% | 87.83% | 78.56% | 79.13% |
+| `#6 EfficientNet-B0 TL (v3+TTA)` *(Ablation)* | **99.51%** | **98.86%** | 20.40% | **84.86%** | **98.99%** | **88.98%** | **79.38%** | **79.77%** |
 
 ### Nhận xét trọng tâm
-- **`#6 + TTA` dẫn đầu toàn diện ở 4/5 nhóm biến dạng:** đạt Mean Corrupted Macro-F1 cao nhất (**78.90%**, giữ lại **79.33%** hiệu năng sạch). Gần như bất biến trước thay đổi độ sáng (**99.37%**) và xoay góc lớn (**99.04%**), đồng thời vượt xa 2 mô hình train từ đầu ở Blur (**86.12%** vs `58.33%`/`55.07%`) và Resolution/JPEG (**88.65%** vs `70.05%`/`69.18%`; riêng ảnh nén mạnh `64→224` vẫn giữ được **80.45%** so với `47.08%` và `35.35%`).
-- **Phát hiện điểm yếu quan trọng — Nhiễu Gaussian tần số cao:** Cả `VGG16-BN TL` (`28.13%` ở σ=15, `4.81%` ở σ=35) và `VGG-CNN-SE` (`50.45%` / `6.01%`) đều suy giảm mạnh hơn mô hình nông `VGG-CNN Raw` (`67.99%` / `19.51%`). Nguyên nhân: pipeline augmentation khi huấn luyện chưa bổ sung nhiễu Gaussian cộng thêm, và mạng sâu pretrained ImageNet nhạy với biến đổi kết cấu (texture) tần số cao. **Đề xuất cải thiện:** bổ sung nhẹ `GaussianNoise (σ ∈ [5, 20])` khi train hoặc dùng khử nhiễu thích nghi cho ảnh camera chụp thiếu sáng.
-- **Phân tích theo lớp của `#6 + TTA`** (`robustness_per_class_vgg16_v3_tta.csv`):
-  - **3 lớp bền vững nhất:** `Potato___Early_blight` (**85.96%**), `Pepper__bell___healthy` (**85.03%**), `Tomato_Septoria_leaf_spot` (**83.51%**).
-  - **3 lớp nhạy cảm nhất:** `Tomato__Tomato_mosaic_virus` (**72.04%** — phụ thuộc vân khảm mịn, tụt mạnh khi blur `k=9` còn `46.28%` và res `64→224` còn `42.26%`), `Tomato__Target_Spot` (**72.07%**), `Tomato_Early_blight` (**72.51%**).
+- **`#6 EfficientNet-B0 TL` dẫn đầu vượt trội ở 4/5 nhóm biến dạng** dù nhẹ nhất (`4.34M` params): đạt Mean Corrupted Macro-F1 **78.56%** (giữ **79.13%** hiệu năng sạch; tăng lên **79.38% / 79.77%** nếu bật TTA). Gần như bất biến trước thay đổi độ sáng (**98.54%**) và xoay góc lớn (**98.79%**), vượt xa 2 mô hình train từ đầu ở `Blur` (**83.48%** vs `58.33%`/`57.28%`) và `Resolution/JPEG` (**87.83%** vs `70.05%`/`71.10%`; riêng ảnh nén mạnh `JPEG q=20` vẫn giữ tới **94.04%**, `64→224` đạt **73.77%** so với `47.08%` và `39.90%`).
+- **Phát hiện điểm yếu quan trọng — Nhiễu Gaussian tần số cao:** Ở nhiễu `σ=15` và `σ=35`, cả `EfficientNet-B0 TL` (`36.29%` / `2.72%`) lẫn `VGG-CNN-SE` (`34.42%` / `2.58%`) đều tụt sâu hơn mạng nông `#1 VGG-CNN Raw` (`67.99%` / `19.51%`). Nguyên nhân: pipeline augmentation khi huấn luyện chưa bổ sung nhiễu Gaussian cộng thêm và đặc trưng tầng sâu nhạy với biến đổi kết cấu (*texture*) tần số cao. **Hướng cải thiện:** bổ sung nhẹ `GaussianNoise (σ ∈ [5, 20])` lúc train hoặc kiểm soát khử nhiễu thích nghi cho ảnh camera thiếu sáng.
+- **Phân tích theo lớp của `#6 EfficientNet-B0 TL (Mixed v3)`** (`robustness_per_class_effnet_b0_v3.csv`):
+  - **3 lớp bền vững nhất:** `Pepper__bell___healthy` (**87.60%**), `Pepper__bell___Bacterial_spot` (**85.86%**), `Potato___Early_blight` (**85.20%**).
+  - **3 lớp nhạy cảm nhất:** `Tomato__Target_Spot` (**64.21%** — tụt mạnh khi blur `k=9` còn `33.86%` và res `64→224` còn `42.96%`), `Tomato_Early_blight` (**73.57%**), `Potato___healthy` (**73.92%**).
 
 ---
 
@@ -42,40 +40,42 @@
 | Mô hình | Outdoor Combined (462 ảnh, 13 lớp) | PlantDoc (118 ảnh, 12 lớp) | PlantWild (344 ảnh, 13 lớp) |
 | --- | ---: | ---: | ---: |
 | `#1 VGG-CNN (PV Raw)` | 15.58% Acc / 10.91% F1 | 23.73% Acc / 19.19% F1 | 12.79% Acc / 7.81% F1 |
-| `#4 VGG-CNN-SE (Mixed v2)` | 28.79% Acc / 26.23% F1 | 38.98% Acc / 36.57% F1 | 25.29% Acc / 22.65% F1 |
-| `#6 VGG16-BN TL (Mixed v3)` | 59.74% Acc / 59.75% F1 | 55.08% Acc / 54.27% F1 | 61.34% Acc / 60.42% F1 |
-| **`#6 VGG16-BN TL (Mixed v3+TTA)`** | **61.90% Acc / 62.18% F1** | **59.32% Acc / 59.75% F1** | **62.79% Acc / 61.92% F1** |
+| `#5 VGG-CNN-SE (Mixed v3)` | 53.25% Acc / 53.47% F1 | 55.08% Acc / 56.53% F1 | 52.62% Acc / 51.14% F1 |
+| **`#6 EfficientNet-B0 TL (Mixed v3)`** | **60.39% Acc / 60.12% F1** | **61.02% Acc / 58.89% F1** | **60.17% Acc / 58.51% F1** |
+| `#6 EfficientNet-B0 TL (v3+TTA)` *(Ablation)* | 61.04% Acc / 60.32% F1 | 61.02% Acc / 59.48% F1 | 61.05% Acc / 59.03% F1 |
 
-- **Kết luận:** Nhờ kết hợp dữ liệu đa miền `Mixed v3` + Transfer Learning `VGG16-BN` + `3-view TTA`, khả năng tổng quát hóa ngoài thực địa tăng **5,7× Macro-F1** so với baseline `#1` (`10.91% → 62.18%`, **`+51.27 pp`**), và tăng **`+35.95 pp`** so với `#4 VGG-CNN-SE (Mixed v2)`.
+- **Kết luận:** Trên cùng tập `test_outdoor` (462 ảnh, 13 lớp), hiệu năng ngoài thực địa tăng **5,5× Macro-F1** so với baseline `#1` (`10.91% → 60.12%`, **`+49.21 pp`**):
+  - Bước nhảy từ **`#1 → #5`** (`+42.56 pp`, `10.91% → 53.47%`) khẳng định vai trò quyết định của dữ liệu đa miền `Mixed v3` + kiến trúc `SE-Block + GAP`.
+  - Bước nhảy từ **`#5 → #6`** (`+6.65 pp`, `53.47% → 60.12%`) tách bạch rõ đóng góp của **Transfer Learning `EfficientNet-B0` + Fine-Tuning 2 giai đoạn + `Val Balanced F1`**.
 
 ---
 
 ## 4. Thí nghiệm 3 — Nghiên cứu Ablation tại thời điểm suy luận
 
-### 4a. TTA Ablation (`Single-view` vs `3-view TTA` trên `#6 VGG16-BN TL Mixed v3`)
+### 4a. TTA Ablation (`Single-view` vs `3-view TTA` trên `#6 EfficientNet-B0 TL`)
 
 | Benchmark | Single-view F1 | 3-view TTA F1 | Δ (pp) |
 | --- | ---: | ---: | ---: |
-| PV Clean (3.094) | 99.32% | **99.46%** | **+0.14** |
-| PV Mean Corrupted (11) | 78.29% | **78.90%** | **+0.61** |
-| PV Severe (4 worst) | 64.71% | **65.19%** | **+0.47** |
-| Outdoor Combined (462) | 59.75% | **62.18%** | **+2.43** |
-| PlantDoc (118) | 54.27% | **59.75%** | **+5.48** |
-| PlantWild (344) | 60.42% | **61.92%** | **+1.49** |
+| PV Clean (3.094) | 99.28% | **99.51%** | **+0.24** |
+| PV Mean Corrupted (11) | 78.56% | **79.38%** | **+0.82** |
+| PV Severe (4 worst) | 62.01% | **63.21%** | **+1.20** |
+| Outdoor Combined (462) | 60.12% | **60.32%** | **+0.21** |
+| PlantDoc (118) | 58.89% | **59.48%** | **+0.59** |
+| PlantWild (344) | 58.51% | **59.03%** | **+0.52** |
 
-→ `3-view TTA` (trung bình softmax của ảnh gốc, lật ngang, lật dọc) mang lại **mức tăng dương trên cả 6/6 benchmark** mà không cần huấn luyện lại, hiệu quả nhất ở ảnh ngoài thực địa khó (`PlantDoc +5.48 pp`, `Outdoor +2.43 pp`).
+→ `3-view TTA` tăng dương nhẹ trên cả **6/6 benchmark** (rõ nhất ở ảnh nhiễu nặng `+1.20 pp`), nhưng trên tập thực địa `test_outdoor` chỉ tăng **`+0.21 pp`** (`60.12% → 60.32%`) trong khi chi phí suy luận tăng **gấp 3×**. Điều này **khẳng định quyết định chốt `#6 EfficientNet-B0 TL` ở chế độ Single-view (`83.53 FPS`)** là cân bằng tối ưu giữa độ chính xác và tốc độ triển khai.
 
-### 4b. Preprocessing Filter Ablation (`#6 VGG16-BN TL Mixed v3+TTA`)
+### 4b. Preprocessing Filter Ablation (`#6 EfficientNet-B0 TL`, Single-view)
 
 | Bộ lọc áp thêm lúc suy luận | PV Macro-F1 | Δ PV (pp) | Outdoor Macro-F1 | Δ Outdoor (pp) |
 | --- | ---: | ---: | ---: | ---: |
-| **Baseline (`processed_v2`)** | **99.46%** | **0.00** | **62.18%** | **0.00** |
-| `+ Gaussian (k=5)` | 96.52% | -2.95 | 58.13% | -4.05 |
-| `+ CLAHE (clip=2.0)` | 96.12% | -3.34 | 55.04% | -7.14 |
-| `+ Hist. Eq.` | 87.67% | -11.80 | 57.15% | -5.04 |
-| `+ Median (k=5)` | 83.24% | -16.22 | 47.58% | -14.61 |
+| **Baseline (`preprocess_image_v2`)** | **99.28%** | **0.00** | **60.12%** | **0.00** |
+| `+ Gaussian (k=5)` | 94.73% | -4.55 | 57.74% | -2.38 |
+| `+ Hist. Eq.` | 90.13% | -9.15 | 54.45% | -5.67 |
+| `+ CLAHE (clip=2.0)` | 89.77% | -9.50 | 54.16% | -5.96 |
+| `+ Median (k=5)` | 81.99% | -17.29 | 46.90% | -13.21 |
 
-→ Áp thêm bất kỳ bộ lọc cổ điển mạnh nào lên trên `processed_v2` đều làm **giảm Macro-F1 trên cả 2 miền** (`-2.95` đến `-16.22 pp` trên PV; `-4.05` đến `-14.61 pp` trên Outdoor), khẳng định lựa chọn giữ lại `Bilateral(5,15,15) + UnsharpMask(1.0,0.35)` là tối ưu và tránh làm mất chi tiết/màu vết bệnh.
+→ Áp thêm bất kỳ bộ lọc cổ điển mạnh nào lên trên `preprocess_image_v2` đều làm **giảm Macro-F1 trên cả 2 miền** (`-4.55` đến `-17.29 pp` trên PV; `-2.38` đến `-13.21 pp` trên Outdoor), khẳng định thực nghiệm tính tối ưu của tổ hợp `Bilateral(5,15,15) → UnsharpMask(1.0,0.35) → Resize(INTER_AREA)`.
 
 ---
 
@@ -85,12 +85,12 @@
 | --- | --- | --- |
 | Hình | [`corruption_examples.png`](../results/figures/robustness/corruption_examples.png) | Minh họa 12 điều kiện (Clean + 5 nhóm biến dạng) trên 1 lá bệnh |
 | Hình | [`robustness_comparison_overall.png`](../results/figures/robustness/robustness_comparison_overall.png) | So sánh Macro-F1 theo nhóm và quỹ đạo suy giảm qua 12 mức |
-| Hình | [`robustness_per_class_heatmap.png`](../results/figures/robustness/robustness_per_class_heatmap.png) | Heatmap F1 từng lớp của `#6 + TTA` (xếp tăng dần theo độ bền vững) |
+| Hình | [`robustness_per_class_heatmap.png`](../results/figures/robustness/robustness_per_class_heatmap.png) | Heatmap F1 từng lớp của `#6 EfficientNet-B0 TL` (xếp tăng dần theo độ bền vững) |
 | Hình | [`external_outdoor_comparison.png`](../results/figures/robustness/external_outdoor_comparison.png) | So sánh Macro-F1 ngoài miền (`Outdoor`, `PlantDoc`, `PlantWild`) |
 | Hình | [`preprocessing_ablation.png`](../results/figures/robustness/preprocessing_ablation.png) | So sánh tác động của bộ lọc cổ điển lúc suy luận |
 | Số liệu | [`robustness_overall.csv`](../results/metrics/robustness/robustness_overall.csv) | Kết quả chi tiết 4 cấu hình × 12 điều kiện |
 | Số liệu | [`robustness_group_summary.csv`](../results/metrics/robustness/robustness_group_summary.csv) | Bảng tổng hợp theo nhóm biến dạng & Retention % |
-| Số liệu | [`robustness_per_class_vgg16_v3_tta.csv`](../results/metrics/robustness/robustness_per_class_vgg16_v3_tta.csv) | F1 từng lớp × 12 điều kiện của `#6 + TTA` |
+| Số liệu | [`robustness_per_class_effnet_b0_v3.csv`](../results/metrics/robustness/robustness_per_class_effnet_b0_v3.csv) | F1 từng lớp × 12 điều kiện của `#6 EfficientNet-B0 TL` |
 | Số liệu | [`external_outdoor_comparison.csv`](../results/metrics/robustness/external_outdoor_comparison.csv) | Chỉ số đầy đủ (`Acc`, `Macro P/R/F1`, `Weighted F1`) trên `test_outdoor` |
 | Số liệu | [`tta_ablation_summary.csv`](../results/metrics/robustness/tta_ablation_summary.csv) | So sánh `Single-view` vs `3-view TTA` |
-| Số liệu | [`preprocessing_ablation.csv`](../results/metrics/robustness/preprocessing_ablation.csv) | So sánh `processed_v2` với 4 bộ lọc cổ điển lúc suy luận |
+| Số liệu | [`preprocessing_ablation.csv`](../results/metrics/robustness/preprocessing_ablation.csv) | So sánh `preprocess_image_v2` với 4 bộ lọc cổ điển lúc suy luận |
