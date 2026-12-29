@@ -436,7 +436,7 @@ image_path,true_idx,true_label,pred_idx,pred_label
 /content/dataset_mixed_v3/test_plantvillage/Potato___Early_blight/737c2343-228f-4155-b984-13ae0da44745___RS_Early.B 6828.jpg,2,Potato___Early_blight,2,Potato___Early_blight
 /content/dataset_mixed_v3/test_plantvillage/Potato___Early_blight/74bedc99-e24e-43de-a17c-003822c8af41___RS_Early.B 8725.jpg,2,Potato___Early_blight,2,Potato___Early_blight
 /content/dataset_mixed_v3/test_plantvillage/Potato___Early_blight/7a84da2c-6c10-483f-9994-69aeedc21a57___RS_Early.B 7534.jpg,2,Potato___Early_blight,2,Potato___Early_blight
-/content/dataset_mixed_v3/test_plantvillage/Potato___Early_blight/7b95c3ad-d550-4cc8-96e0-549ec04c7dea___RS_Early.B 7342.jpg,2,Potato___Early_blight,2,Potato___Early_blight
+/content/dataset_mixed_v3/test_plantvillage/Potato___Early_blight/7b95c3ad-d550-4cc8-96e0-549ec04c7dea___RS_Early.B 7342.jpg,2,Potato___Early_blight,3,Potato___Late_blight
 /content/dataset_mixed_v3/test_plantvillage/Potato___Early_blight/7d92aa59-82fc-4c93-9d0e-728c0a944055___RS_Early.B 6965.jpg,2,Potato___Early_blight,2,Potato___Early_blight
 /content/dataset_mixed_v3/test_plantvillage/Potato___Early_blight/833c373e-d3fc-4d1e-86e7-8bd11d41a33e___RS_Early.B 7509.jpg,2,Potato___Early_blight,2,Potato___Early_blight
 /content/dataset_mixed_v3/test_plantvillage/Potato___Early_blight/84546db4-ea7c-4357-bf3d-6afcae9a05bf___RS_Early.B 7637.jpg,2,Potato___Early_blight,2,Potato___Early_blight
@@ -574,7 +574,7 @@ image_path,true_idx,true_label,pred_idx,pred_label
 /content/dataset_mixed_v3/test_plantvillage/Potato___Late_blight/56aa566a-41be-4109-91bc-0cc99c385b7f___RS_LB 3843.jpg,3,Potato___Late_blight,3,Potato___Late_blight
 /content/dataset_mixed_v3/test_plantvillage/Potato___Late_blight/5c1c57f6-6aff-4bba-892e-43ff02311c3f___RS_LB 4046.jpg,3,Potato___Late_blight,3,Potato___Late_blight
 /content/dataset_mixed_v3/test_plantvillage/Potato___Late_blight/5f6e341d-3a02-4bc5-ae02-c0a343a835ea___RS_LB 4882.jpg,3,Potato___Late_blight,3,Potato___Late_blight
-/content/dataset_mixed_v3/test_plantvillage/Potato___Late_blight/625cf166-4cb5-4e6f-ac94-1193698388f2___RS_LB 5427.jpg,3,Potato___Late_blight,9,Tomato_Septoria_leaf_spot
+/content/dataset_mixed_v3/test_plantvillage/Potato___Late_blight/625cf166-4cb5-4e6f-ac94-1193698388f2___RS_LB 5427.jpg,3,Potato___Late_blight,3,Potato___Late_blight
 /content/dataset_mixed_v3/test_plantvillage/Potato___Late_blight/62d41420-8e32-47d2-9a37-698c07f7dc16___RS_LB 2543.jpg,3,Potato___Late_blight,3,Potato___Late_blight
 /content/dataset_mixed_v3/test_plantvillage/Potato___Late_blight/6463a976-e8e1-4698-8044-c1b6db0ef5ee___RS_LB 4741.jpg,3,Potato___Late_blight,3,Potato___Late_blight
 /content/dataset_mixed_v3/test_plantvillage/Potato___Late_blight/6637f5da-44b1-43bc-9678-1f1188f1ed7c___RS_LB 4796.jpg,3,Potato___Late_blight,3,Potato___Late_blight
@@ -602,7 +602,7 @@ image_path,true_idx,true_label,pred_idx,pred_label
 /content/dataset_mixed_v3/test_plantvillage/Potato___Late_blight/8e78b212-d2b4-4551-a1c1-70268ec75b0d___RS_LB 2958.jpg,3,Potato___Late_blight,3,Potato___Late_blight
 /content/dataset_mixed_v3/test_plantvillage/Potato___Late_blight/8f634ae3-010a-4a08-aae9-2aa43bc73a0a___RS_LB 4069.jpg,3,Potato___Late_blight,3,Potato___Late_blight
 /content/dataset_mixed_v3/test_plantvillage/Potato___Late_blight/93905331-a3b3-43dd-8596-d8f7e6b3e88f___RS_LB 3306.jpg,3,Potato___Late_blight,3,Potato___Late_blight
-/content/dataset_mixed_v3/test_plantvillage/Potato___Late_blight/93d91b96-e024-477c-9b76-796e3f1614d4___RS_LB 3297.jpg,3,Potato___Late_blight,7,Tomato_Late_blight
+/content/dataset_mixed_v3/test_plantvillage/Potato___Late_blight/93d91b96-e024-477c-9b76-796e3f1614d4___RS_LB 3297.jpg,3,Potato___Late_blight,3,Potato___Late_blight
 /content/dataset_mixed_v3/test_plantvillage/Potato___Late_blight/94ebce3c-2945-44a4-aa81-1abe8e4beea2___RS_LB 3953.jpg,3,Potato___Late_blight,3,Potato___Late_blight
 /content/dataset_mixed_v3/test_plantvillage/Potato___Late_blight/95816fab-df6d-4730-8f52-4b64aac47e3d___RS_LB 3056.jpg,3,Potato___Late_blight,3,Potato___Late_blight
 /content/dataset_mixed_v3/test_plantvillage/Potato___Late_blight/96a70433-9204-4a41-acad-d39932559068___RS_LB 3200.jpg,3,Potato___Late_blight,3,Potato___Late_blight
@@ -833,7 +833,7 @@ image_path,true_idx,true_label,pred_idx,pred_label
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Bacterial_spot/7b4845c4-e8c2-4e8e-93f1-5c9639c9995a___GCREC_Bact.Sp 3272.jpg,5,Tomato_Bacterial_spot,5,Tomato_Bacterial_spot
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Bacterial_spot/7b617326-7dad-416a-99cd-d825f1ea2ec3___GCREC_Bact.Sp 3236.jpg,5,Tomato_Bacterial_spot,5,Tomato_Bacterial_spot
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Bacterial_spot/7b729ecb-5dce-4b92-afa0-4dce3ae45b10___UF.GRC_BS_Lab Leaf 0340.jpg,5,Tomato_Bacterial_spot,5,Tomato_Bacterial_spot
-/content/dataset_mixed_v3/test_plantvillage/Tomato_Bacterial_spot/7bd0f0c4-082e-4da4-ade1-a1d79637949c___GCREC_Bact.Sp 3664.jpg,5,Tomato_Bacterial_spot,5,Tomato_Bacterial_spot
+/content/dataset_mixed_v3/test_plantvillage/Tomato_Bacterial_spot/7bd0f0c4-082e-4da4-ade1-a1d79637949c___GCREC_Bact.Sp 3664.jpg,5,Tomato_Bacterial_spot,9,Tomato_Septoria_leaf_spot
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Bacterial_spot/7c0bb91f-4508-4bb1-a3d4-da074429c167___GCREC_Bact.Sp 3167.jpg,5,Tomato_Bacterial_spot,5,Tomato_Bacterial_spot
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Bacterial_spot/7d7dec42-befd-43ca-bff4-c669ce75634b___GCREC_Bact.Sp 5987.jpg,5,Tomato_Bacterial_spot,5,Tomato_Bacterial_spot
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Bacterial_spot/7d7eab4f-21d6-4601-9c1e-1ff07404774e___UF.GRC_BS_Lab Leaf 0268.jpg,5,Tomato_Bacterial_spot,5,Tomato_Bacterial_spot
@@ -991,7 +991,7 @@ image_path,true_idx,true_label,pred_idx,pred_label
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Bacterial_spot/ec86d98d-7fb3-43e9-addb-3686492e5ab9___GCREC_Bact.Sp 3731.jpg,5,Tomato_Bacterial_spot,5,Tomato_Bacterial_spot
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Bacterial_spot/ed94e669-2770-4452-9698-cfaea67e92d4___GCREC_Bact.Sp 6222.jpg,5,Tomato_Bacterial_spot,5,Tomato_Bacterial_spot
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Bacterial_spot/f14581e5-cc67-403d-a4f3-7f0be31b4899___GCREC_Bact.Sp 3497.jpg,5,Tomato_Bacterial_spot,5,Tomato_Bacterial_spot
-/content/dataset_mixed_v3/test_plantvillage/Tomato_Bacterial_spot/f16e39a5-a50c-4378-a4f1-fe8f3aecf2cb___GCREC_Bact.Sp 3644.jpg,5,Tomato_Bacterial_spot,5,Tomato_Bacterial_spot
+/content/dataset_mixed_v3/test_plantvillage/Tomato_Bacterial_spot/f16e39a5-a50c-4378-a4f1-fe8f3aecf2cb___GCREC_Bact.Sp 3644.jpg,5,Tomato_Bacterial_spot,11,Tomato__Target_Spot
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Bacterial_spot/f248467c-ef23-484b-99d3-019559f58f4d___UF.GRC_BS_Lab Leaf 0407.jpg,5,Tomato_Bacterial_spot,5,Tomato_Bacterial_spot
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Bacterial_spot/f295d002-ba3b-45f4-ad4d-44ecf10afbf7___GCREC_Bact.Sp 5820.jpg,5,Tomato_Bacterial_spot,5,Tomato_Bacterial_spot
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Bacterial_spot/f2f180d1-45fb-46b6-b528-63a7f87dd78a___GCREC_Bact.Sp 5911.jpg,5,Tomato_Bacterial_spot,5,Tomato_Bacterial_spot
@@ -1012,11 +1012,11 @@ image_path,true_idx,true_label,pred_idx,pred_label
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Bacterial_spot/fc594562-7b84-4049-8095-7e23b7ecba2f___GCREC_Bact.Sp 5910.jpg,5,Tomato_Bacterial_spot,5,Tomato_Bacterial_spot
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Bacterial_spot/fdd0012a-bf6a-4c3f-83b7-8e11a58f69d4___GCREC_Bact.Sp 6285.jpg,5,Tomato_Bacterial_spot,5,Tomato_Bacterial_spot
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Bacterial_spot/ffb47323-2c7d-48ea-9c39-25a97e37d548___GCREC_Bact.Sp 3614.jpg,5,Tomato_Bacterial_spot,5,Tomato_Bacterial_spot
-/content/dataset_mixed_v3/test_plantvillage/Tomato_Early_blight/0012b9d2-2130-4a06-a834-b1f3af34f57e___RS_Erly.B 8389.jpg,6,Tomato_Early_blight,9,Tomato_Septoria_leaf_spot
+/content/dataset_mixed_v3/test_plantvillage/Tomato_Early_blight/0012b9d2-2130-4a06-a834-b1f3af34f57e___RS_Erly.B 8389.jpg,6,Tomato_Early_blight,6,Tomato_Early_blight
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Early_blight/0034a551-9512-44e5-ba6c-827f85ecc688___RS_Erly.B 9432.jpg,6,Tomato_Early_blight,6,Tomato_Early_blight
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Early_blight/0208ed52-1b28-4c9c-88e3-4667581e1109___RS_Erly.B 7829.jpg,6,Tomato_Early_blight,6,Tomato_Early_blight
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Early_blight/07324d80-17c5-4541-9702-62e9c744ac07___RS_Erly.B 7455.jpg,6,Tomato_Early_blight,6,Tomato_Early_blight
-/content/dataset_mixed_v3/test_plantvillage/Tomato_Early_blight/0bd357fe-1e54-4c65-979c-e894e0b8a3aa___RS_Erly.B 8328.jpg,6,Tomato_Early_blight,6,Tomato_Early_blight
+/content/dataset_mixed_v3/test_plantvillage/Tomato_Early_blight/0bd357fe-1e54-4c65-979c-e894e0b8a3aa___RS_Erly.B 8328.jpg,6,Tomato_Early_blight,7,Tomato_Late_blight
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Early_blight/0bed4d68-b82c-4e96-bbfe-e0fc10df01aa___RS_Erly.B 8301.jpg,6,Tomato_Early_blight,6,Tomato_Early_blight
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Early_blight/0c221e01-a85e-4794-b45b-3a91e349a8d2___RS_Erly.B 6425.jpg,6,Tomato_Early_blight,6,Tomato_Early_blight
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Early_blight/0cd2270f-87f8-45b5-a4af-19fa34b2acaa___RS_Erly.B 9567.jpg,6,Tomato_Early_blight,6,Tomato_Early_blight
@@ -1036,7 +1036,7 @@ image_path,true_idx,true_label,pred_idx,pred_label
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Early_blight/1f402ddb-f3e8-4907-a793-320c8e43446a___RS_Erly.B 9460.jpg,6,Tomato_Early_blight,6,Tomato_Early_blight
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Early_blight/203d84bc-4acc-4cad-b4f9-f659ae641876___RS_Erly.B 7615.jpg,6,Tomato_Early_blight,6,Tomato_Early_blight
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Early_blight/2165f0a3-1265-491d-ad8a-e53102a87e9b___RS_Erly.B 9376.jpg,6,Tomato_Early_blight,6,Tomato_Early_blight
-/content/dataset_mixed_v3/test_plantvillage/Tomato_Early_blight/2179421c-3ce3-4581-8b65-17da6fffd3db___RS_Erly.B 7730.jpg,6,Tomato_Early_blight,11,Tomato__Target_Spot
+/content/dataset_mixed_v3/test_plantvillage/Tomato_Early_blight/2179421c-3ce3-4581-8b65-17da6fffd3db___RS_Erly.B 7730.jpg,6,Tomato_Early_blight,6,Tomato_Early_blight
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Early_blight/21ad39db-c205-4220-a7e6-566042e70007___RS_Erly.B 7633.jpg,6,Tomato_Early_blight,6,Tomato_Early_blight
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Early_blight/21d6c7aa-20d7-4434-9248-e21d073e165a___RS_Erly.B 7495.jpg,6,Tomato_Early_blight,6,Tomato_Early_blight
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Early_blight/22faea13-4b3e-4d87-b80c-379755a7b747___RS_Erly.B 7852.jpg,6,Tomato_Early_blight,6,Tomato_Early_blight
@@ -1065,7 +1065,7 @@ image_path,true_idx,true_label,pred_idx,pred_label
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Early_blight/422802e1-cee5-43b7-b735-7f90b5e5d4e2___RS_Erly.B 7349.jpg,6,Tomato_Early_blight,6,Tomato_Early_blight
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Early_blight/427229e9-359c-49c5-8dfd-b721a3802899___RS_Erly.B 7861.jpg,6,Tomato_Early_blight,6,Tomato_Early_blight
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Early_blight/4aa63e45-c531-40e2-86ca-a788e74d4f18___RS_Erly.B 7549.jpg,6,Tomato_Early_blight,6,Tomato_Early_blight
-/content/dataset_mixed_v3/test_plantvillage/Tomato_Early_blight/4cbe4896-66b5-4834-8eb7-5baf49ed2f7d___RS_Erly.B 8354.jpg,6,Tomato_Early_blight,6,Tomato_Early_blight
+/content/dataset_mixed_v3/test_plantvillage/Tomato_Early_blight/4cbe4896-66b5-4834-8eb7-5baf49ed2f7d___RS_Erly.B 8354.jpg,6,Tomato_Early_blight,7,Tomato_Late_blight
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Early_blight/511fb1ba-bef6-4144-9e05-461a66022cba___RS_Erly.B 8435.jpg,6,Tomato_Early_blight,6,Tomato_Early_blight
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Early_blight/51708fa7-4619-4957-bfc6-8e422ee23a99___RS_Erly.B 7630.jpg,6,Tomato_Early_blight,6,Tomato_Early_blight
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Early_blight/51f589f7-d843-4d5d-8c5a-385951f58865___RS_Erly.B 9424.jpg,6,Tomato_Early_blight,6,Tomato_Early_blight
@@ -1085,7 +1085,7 @@ image_path,true_idx,true_label,pred_idx,pred_label
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Early_blight/6a6f1594-62fa-487a-a51f-38b86e7483cf___RS_Erly.B 6360.jpg,6,Tomato_Early_blight,6,Tomato_Early_blight
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Early_blight/6f8ac19d-d97f-47ee-8ad4-bb53ab7984a0___RS_Erly.B 7786.jpg,6,Tomato_Early_blight,6,Tomato_Early_blight
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Early_blight/7621d943-ed1a-4ffb-8fa4-8c12d50424de___RS_Erly.B 8322.jpg,6,Tomato_Early_blight,6,Tomato_Early_blight
-/content/dataset_mixed_v3/test_plantvillage/Tomato_Early_blight/7763d482-8290-46f4-83aa-edb87ae15297___RS_Erly.B 7766.jpg,6,Tomato_Early_blight,11,Tomato__Target_Spot
+/content/dataset_mixed_v3/test_plantvillage/Tomato_Early_blight/7763d482-8290-46f4-83aa-edb87ae15297___RS_Erly.B 7766.jpg,6,Tomato_Early_blight,6,Tomato_Early_blight
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Early_blight/77b824b4-8d93-44cf-8e8d-b6433fea90b7___RS_Erly.B 6459.jpg,6,Tomato_Early_blight,6,Tomato_Early_blight
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Early_blight/79c34498-d83f-4afd-a339-074b4dbb20bd___RS_Erly.B 8450.jpg,6,Tomato_Early_blight,6,Tomato_Early_blight
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Early_blight/7dc08826-98ed-4885-abfe-85beedbd8cab___RS_Erly.B 9498.jpg,6,Tomato_Early_blight,6,Tomato_Early_blight
@@ -1103,7 +1103,7 @@ image_path,true_idx,true_label,pred_idx,pred_label
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Early_blight/964b07f8-2eb7-45b4-9ac8-79ec296b1655___RS_Erly.B 7378.jpg,6,Tomato_Early_blight,6,Tomato_Early_blight
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Early_blight/98009062-b345-4f14-bc90-f458e6027918___RS_Erly.B 7411.jpg,6,Tomato_Early_blight,6,Tomato_Early_blight
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Early_blight/9a2960cc-21cf-470c-990e-e315699c2029___RS_Erly.B 9467.jpg,6,Tomato_Early_blight,6,Tomato_Early_blight
-/content/dataset_mixed_v3/test_plantvillage/Tomato_Early_blight/9f98d981-b130-4238-aa34-21b0edfc1eaf___RS_Erly.B 7806.jpg,6,Tomato_Early_blight,11,Tomato__Target_Spot
+/content/dataset_mixed_v3/test_plantvillage/Tomato_Early_blight/9f98d981-b130-4238-aa34-21b0edfc1eaf___RS_Erly.B 7806.jpg,6,Tomato_Early_blight,6,Tomato_Early_blight
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Early_blight/a48e8b60-3636-4f7e-8ce2-d6625d866720___RS_Erly.B 7458.jpg,6,Tomato_Early_blight,6,Tomato_Early_blight
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Early_blight/a6abb0cb-af59-4136-a928-f08d5313ae36___RS_Erly.B 7561.jpg,6,Tomato_Early_blight,6,Tomato_Early_blight
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Early_blight/a86f36c6-2089-4367-ba3e-5b7c8b3c0084___RS_Erly.B 7492.jpg,6,Tomato_Early_blight,6,Tomato_Early_blight
@@ -1120,7 +1120,7 @@ image_path,true_idx,true_label,pred_idx,pred_label
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Early_blight/b7294a44-e1fd-4eab-97ac-ed6669c58d8f___RS_Erly.B 7514.jpg,6,Tomato_Early_blight,6,Tomato_Early_blight
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Early_blight/b8421c32-9111-49c0-8e78-f86a9912ece4___RS_Erly.B 7706.jpg,6,Tomato_Early_blight,6,Tomato_Early_blight
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Early_blight/b8b9300b-f085-49ce-a052-5c003e493f7e___RS_Erly.B 7507.jpg,6,Tomato_Early_blight,6,Tomato_Early_blight
-/content/dataset_mixed_v3/test_plantvillage/Tomato_Early_blight/ba19f779-d0cf-4bc7-88df-96e6080fdc96___RS_Erly.B 7599.jpg,6,Tomato_Early_blight,7,Tomato_Late_blight
+/content/dataset_mixed_v3/test_plantvillage/Tomato_Early_blight/ba19f779-d0cf-4bc7-88df-96e6080fdc96___RS_Erly.B 7599.jpg,6,Tomato_Early_blight,6,Tomato_Early_blight
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Early_blight/baea464c-e54b-4e22-8bbc-8047d19ed0cf___RS_Erly.B 8323.jpg,6,Tomato_Early_blight,6,Tomato_Early_blight
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Early_blight/bc351ae2-a270-4e17-aff9-b1f559f665f3___RS_Erly.B 7634.jpg,6,Tomato_Early_blight,6,Tomato_Early_blight
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Early_blight/c29f66a1-5df9-4bd7-a6cd-89a0d4a4cba5___RS_Erly.B 9608.jpg,6,Tomato_Early_blight,6,Tomato_Early_blight
@@ -1144,20 +1144,20 @@ image_path,true_idx,true_label,pred_idx,pred_label
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Early_blight/e008f248-eaa3-4d65-a649-4ba7134f4c56___RS_Erly.B 9537.jpg,6,Tomato_Early_blight,6,Tomato_Early_blight
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Early_blight/e0f7927f-2310-4db1-92cf-cb89a3e14678___RS_Erly.B 7848.jpg,6,Tomato_Early_blight,6,Tomato_Early_blight
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Early_blight/e330dc16-fdf9-4eee-8b09-88bfb5537180___RS_Erly.B 7601.jpg,6,Tomato_Early_blight,6,Tomato_Early_blight
-/content/dataset_mixed_v3/test_plantvillage/Tomato_Early_blight/e332b0b1-ed0c-49b0-aad2-da29a8636126___RS_Erly.B 9418.jpg,6,Tomato_Early_blight,6,Tomato_Early_blight
+/content/dataset_mixed_v3/test_plantvillage/Tomato_Early_blight/e332b0b1-ed0c-49b0-aad2-da29a8636126___RS_Erly.B 9418.jpg,6,Tomato_Early_blight,7,Tomato_Late_blight
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Early_blight/e701c578-1fa3-4ed3-9874-5f90c6d2eb3c___RS_Erly.B 9583.jpg,6,Tomato_Early_blight,6,Tomato_Early_blight
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Early_blight/e7120235-6ae1-4642-8ec8-a16812aedce5___RS_Erly.B 9507.jpg,6,Tomato_Early_blight,6,Tomato_Early_blight
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Early_blight/e7d248e4-a5e5-431f-9061-6383c14d8526___RS_Erly.B 7426.jpg,6,Tomato_Early_blight,6,Tomato_Early_blight
-/content/dataset_mixed_v3/test_plantvillage/Tomato_Early_blight/eaf0d111-089a-4808-a34c-dd40e3bb4db4___RS_Erly.B 8393.jpg,6,Tomato_Early_blight,7,Tomato_Late_blight
+/content/dataset_mixed_v3/test_plantvillage/Tomato_Early_blight/eaf0d111-089a-4808-a34c-dd40e3bb4db4___RS_Erly.B 8393.jpg,6,Tomato_Early_blight,6,Tomato_Early_blight
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Early_blight/eb2537b2-d6fa-4c70-b919-f90bbe2c65f2___RS_Erly.B 7605.jpg,6,Tomato_Early_blight,9,Tomato_Septoria_leaf_spot
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Early_blight/eccf8abf-a178-464f-ba55-1d203f5f8a47___RS_Erly.B 6395.jpg,6,Tomato_Early_blight,6,Tomato_Early_blight
-/content/dataset_mixed_v3/test_plantvillage/Tomato_Early_blight/f0763973-1898-4ae6-9350-c9b61976c600___RS_Erly.B 6456.jpg,6,Tomato_Early_blight,5,Tomato_Bacterial_spot
+/content/dataset_mixed_v3/test_plantvillage/Tomato_Early_blight/f0763973-1898-4ae6-9350-c9b61976c600___RS_Erly.B 6456.jpg,6,Tomato_Early_blight,6,Tomato_Early_blight
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Early_blight/f33995ae-6456-476c-b832-4ff4cbaf49f7___RS_Erly.B 7525.jpg,6,Tomato_Early_blight,6,Tomato_Early_blight
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Early_blight/f459c3ee-91f9-42e4-8a61-8c2b6ba9a435___RS_Erly.B 9522.jpg,6,Tomato_Early_blight,6,Tomato_Early_blight
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Early_blight/f4d4fe0b-d711-4a2c-b331-213787eda9b0___RS_Erly.B 6665.jpg,6,Tomato_Early_blight,6,Tomato_Early_blight
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Early_blight/f62b2695-c850-47d4-9e42-e35e5596e729___RS_Erly.B 7777.jpg,6,Tomato_Early_blight,6,Tomato_Early_blight
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Early_blight/f62e84ae-2bd4-4b15-918a-639c0470c25d___RS_Erly.B 7761.jpg,6,Tomato_Early_blight,6,Tomato_Early_blight
-/content/dataset_mixed_v3/test_plantvillage/Tomato_Early_blight/f7682a27-eeb7-4e22-89f0-df8531c5fb8f___RS_Erly.B 7728.jpg,6,Tomato_Early_blight,7,Tomato_Late_blight
+/content/dataset_mixed_v3/test_plantvillage/Tomato_Early_blight/f7682a27-eeb7-4e22-89f0-df8531c5fb8f___RS_Erly.B 7728.jpg,6,Tomato_Early_blight,6,Tomato_Early_blight
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Early_blight/f7beb64a-f8be-46d8-b4ea-637fb71e7509___RS_Erly.B 7711.jpg,6,Tomato_Early_blight,11,Tomato__Target_Spot
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Early_blight/f91230c1-b28c-46fe-ab7a-329fdb689a02___RS_Erly.B 9439.jpg,6,Tomato_Early_blight,6,Tomato_Early_blight
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Early_blight/fbb79594-419e-4bb7-9afa-6b9c0ba89033___RS_Erly.B 7644.jpg,6,Tomato_Early_blight,6,Tomato_Early_blight
@@ -1201,7 +1201,7 @@ image_path,true_idx,true_label,pred_idx,pred_label
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Late_blight/1aa88c5b-384f-43cf-8046-0d32d26a1133___GHLB Leaf 24 Day 12.jpg,7,Tomato_Late_blight,7,Tomato_Late_blight
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Late_blight/1b212ad6-e65a-4467-bfd1-9f9139070d33___GHLB2 Leaf 8609.jpg,7,Tomato_Late_blight,7,Tomato_Late_blight
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Late_blight/1c0bc46f-d72f-4826-9cb4-8879d80cac73___GHLB2 Leaf 9012.jpg,7,Tomato_Late_blight,7,Tomato_Late_blight
-/content/dataset_mixed_v3/test_plantvillage/Tomato_Late_blight/1d6d043a-9df9-49ec-9b0f-e40a8e7f409f___RS_Late.B 5287.jpg,7,Tomato_Late_blight,7,Tomato_Late_blight
+/content/dataset_mixed_v3/test_plantvillage/Tomato_Late_blight/1d6d043a-9df9-49ec-9b0f-e40a8e7f409f___RS_Late.B 5287.jpg,7,Tomato_Late_blight,6,Tomato_Early_blight
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Late_blight/1eacb98a-d88b-4e86-bbb8-19ec6a4e6c67___GHLB2 Leaf 148.2.jpg,7,Tomato_Late_blight,7,Tomato_Late_blight
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Late_blight/1f38a263-cfb5-47fe-8c0e-f8d62141f922___GHLB_PS leaf 28 Day 12 .jpg,7,Tomato_Late_blight,7,Tomato_Late_blight
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Late_blight/1f38b254-2338-4e4a-b772-2a8e60ca8bc0___GHLB2 Leaf 121.3.jpg,7,Tomato_Late_blight,7,Tomato_Late_blight
@@ -1251,7 +1251,7 @@ image_path,true_idx,true_label,pred_idx,pred_label
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Late_blight/491a9294-8f46-4563-9787-6b8b68a9c050___RS_Late.B 6591.jpg,7,Tomato_Late_blight,7,Tomato_Late_blight
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Late_blight/4a6b862b-d42f-42ea-81f5-60480236709a___GHLB2 Leaf 9083.jpg,7,Tomato_Late_blight,7,Tomato_Late_blight
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Late_blight/4bf424a2-b275-4ac0-968c-fe229136f10d___GHLB_PS Leaf 2.5 Day 16.jpg,7,Tomato_Late_blight,7,Tomato_Late_blight
-/content/dataset_mixed_v3/test_plantvillage/Tomato_Late_blight/4cae9dde-fd4a-48f0-a66d-c7ed92eee6ea___GHLB2 Leaf 97.jpg,7,Tomato_Late_blight,9,Tomato_Septoria_leaf_spot
+/content/dataset_mixed_v3/test_plantvillage/Tomato_Late_blight/4cae9dde-fd4a-48f0-a66d-c7ed92eee6ea___GHLB2 Leaf 97.jpg,7,Tomato_Late_blight,14,Tomato_healthy
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Late_blight/4ceb4156-66d9-4405-9472-82a35f0fa245___GHLB2 Leaf 8662.jpg,7,Tomato_Late_blight,7,Tomato_Late_blight
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Late_blight/4cffeba2-15a0-4d56-9429-8dbb0f69c00e___GHLB2 Leaf 158.1.jpg,7,Tomato_Late_blight,7,Tomato_Late_blight
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Late_blight/4f4ae955-8ed2-4eae-b013-bc26ae5e91b0___GHLB2 Leaf 91.jpg,7,Tomato_Late_blight,7,Tomato_Late_blight
@@ -1268,7 +1268,7 @@ image_path,true_idx,true_label,pred_idx,pred_label
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Late_blight/5e046b07-5da5-4cfd-a6f1-bb942eeef5f9___RS_Late.B 6216.jpg,7,Tomato_Late_blight,7,Tomato_Late_blight
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Late_blight/5e7a999e-6617-4c94-8c57-c1b0e1a392b9___RS_Late.B 5636.jpg,7,Tomato_Late_blight,7,Tomato_Late_blight
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Late_blight/5fdf3288-d5f4-4c70-9b12-95222b82d415___RS_Late.B 4942.jpg,7,Tomato_Late_blight,7,Tomato_Late_blight
-/content/dataset_mixed_v3/test_plantvillage/Tomato_Late_blight/60196a6c-a134-4107-8178-d1bb47450cee___GHLB Leaf 23.1 Day 9.jpg,7,Tomato_Late_blight,7,Tomato_Late_blight
+/content/dataset_mixed_v3/test_plantvillage/Tomato_Late_blight/60196a6c-a134-4107-8178-d1bb47450cee___GHLB Leaf 23.1 Day 9.jpg,7,Tomato_Late_blight,6,Tomato_Early_blight
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Late_blight/61afbf50-6b68-4c7f-a068-d55f899e7775___RS_Late.B 7162.jpg,7,Tomato_Late_blight,7,Tomato_Late_blight
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Late_blight/62ba6c10-2e36-48ed-9f8b-f26cd5884666___GHLB2 Leaf 8828.jpg,7,Tomato_Late_blight,7,Tomato_Late_blight
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Late_blight/6560f944-521b-4ed7-981d-39c66953e598___GHLB2 Leaf 8850.jpg,7,Tomato_Late_blight,7,Tomato_Late_blight
@@ -1409,7 +1409,7 @@ image_path,true_idx,true_label,pred_idx,pred_label
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Late_blight/df84e2a1-7517-4096-b555-67fe2b7a7156___GHLB2 Leaf 9003.jpg,7,Tomato_Late_blight,7,Tomato_Late_blight
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Late_blight/e1088349-de49-4d96-9405-6163002bf9de___RS_Late.B 6904.jpg,7,Tomato_Late_blight,7,Tomato_Late_blight
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Late_blight/e10eb7f2-7449-4061-bb0a-49fa55abd423___RS_Late.B 6718.jpg,7,Tomato_Late_blight,7,Tomato_Late_blight
-/content/dataset_mixed_v3/test_plantvillage/Tomato_Late_blight/e142d2de-6aeb-4d1c-9184-d6e46647ad6a___RS_Late.B 5203.jpg,7,Tomato_Late_blight,7,Tomato_Late_blight
+/content/dataset_mixed_v3/test_plantvillage/Tomato_Late_blight/e142d2de-6aeb-4d1c-9184-d6e46647ad6a___RS_Late.B 5203.jpg,7,Tomato_Late_blight,6,Tomato_Early_blight
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Late_blight/e22dc874-f57d-4b17-bc6d-7d35bdbadc35___GHLB2 Leaf 8663.jpg,7,Tomato_Late_blight,7,Tomato_Late_blight
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Late_blight/e2b1f31d-3d36-447c-bf95-4662e2fb0dd4___GHLB2 Leaf 8626.jpg,7,Tomato_Late_blight,7,Tomato_Late_blight
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Late_blight/e35dbe92-b70f-40ee-bd8a-a12ae07682a2___GHLB2 Leaf 9109.jpg,7,Tomato_Late_blight,7,Tomato_Late_blight
@@ -1550,7 +1550,7 @@ image_path,true_idx,true_label,pred_idx,pred_label
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Leaf_Mold/aaa75054-5e35-419b-98f0-ee75a065aa09___Crnl_L.Mold 6534.jpg,8,Tomato_Leaf_Mold,8,Tomato_Leaf_Mold
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Leaf_Mold/ad0bafb5-fc74-49b6-9626-4c2ae34bdb26___Crnl_L.Mold 8872.jpg,8,Tomato_Leaf_Mold,8,Tomato_Leaf_Mold
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Leaf_Mold/af1c1bf4-43b5-47ff-aade-ebd32635f77a___Crnl_L.Mold 7045.jpg,8,Tomato_Leaf_Mold,8,Tomato_Leaf_Mold
-/content/dataset_mixed_v3/test_plantvillage/Tomato_Leaf_Mold/b31c5c8a-aac0-4cad-af32-2b10e2fa64f6___Crnl_L.Mold 7053.jpg,8,Tomato_Leaf_Mold,8,Tomato_Leaf_Mold
+/content/dataset_mixed_v3/test_plantvillage/Tomato_Leaf_Mold/b31c5c8a-aac0-4cad-af32-2b10e2fa64f6___Crnl_L.Mold 7053.jpg,8,Tomato_Leaf_Mold,13,Tomato__Tomato_mosaic_virus
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Leaf_Mold/b5bff13f-7b25-4725-af06-11769005cda1___Crnl_L.Mold 8930.jpg,8,Tomato_Leaf_Mold,8,Tomato_Leaf_Mold
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Leaf_Mold/b6bdf275-d731-415b-a68d-193bbd6c037a___Crnl_L.Mold 8772.jpg,8,Tomato_Leaf_Mold,8,Tomato_Leaf_Mold
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Leaf_Mold/b7cd18dd-56e0-4750-b137-8beb5c5852c6___Crnl_L.Mold 6806.jpg,8,Tomato_Leaf_Mold,8,Tomato_Leaf_Mold
@@ -1618,7 +1618,7 @@ image_path,true_idx,true_label,pred_idx,pred_label
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Septoria_leaf_spot/1c7bc7c5-daec-45bd-beb9-89beb159c755___Keller.St_CG 2018.jpg,9,Tomato_Septoria_leaf_spot,9,Tomato_Septoria_leaf_spot
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Septoria_leaf_spot/1c9a19ab-15e6-4af9-9130-603a329f356e___Matt.S_CG 7520.jpg,9,Tomato_Septoria_leaf_spot,9,Tomato_Septoria_leaf_spot
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Septoria_leaf_spot/1dba882a-8d8b-4f5e-a6d4-18f6c58534b3___Matt.S_CG 6782.jpg,9,Tomato_Septoria_leaf_spot,9,Tomato_Septoria_leaf_spot
-/content/dataset_mixed_v3/test_plantvillage/Tomato_Septoria_leaf_spot/1f11a23b-8dd3-4fc8-82cf-235cfcdaf5b2___Matt.S_CG 2783.jpg,9,Tomato_Septoria_leaf_spot,9,Tomato_Septoria_leaf_spot
+/content/dataset_mixed_v3/test_plantvillage/Tomato_Septoria_leaf_spot/1f11a23b-8dd3-4fc8-82cf-235cfcdaf5b2___Matt.S_CG 2783.jpg,9,Tomato_Septoria_leaf_spot,7,Tomato_Late_blight
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Septoria_leaf_spot/1f9fe103-ec5a-4ebb-bd93-14c97537dd3a___Matt.S_CG 6572.jpg,9,Tomato_Septoria_leaf_spot,9,Tomato_Septoria_leaf_spot
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Septoria_leaf_spot/2139cc43-0f52-4782-9966-059e4538b624___JR_Sept.L.S 2653.jpg,9,Tomato_Septoria_leaf_spot,9,Tomato_Septoria_leaf_spot
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Septoria_leaf_spot/213cae74-0bfd-4b12-99c8-4ec8bdc69433___Matt.S_CG 2555.jpg,9,Tomato_Septoria_leaf_spot,9,Tomato_Septoria_leaf_spot
@@ -1842,7 +1842,7 @@ image_path,true_idx,true_label,pred_idx,pred_label
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Septoria_leaf_spot/f2da8749-74f6-4b2f-9363-7ccf73e0fa1f___Matt.S_CG 5991.jpg,9,Tomato_Septoria_leaf_spot,9,Tomato_Septoria_leaf_spot
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Septoria_leaf_spot/f435fe48-700f-4595-940c-827f9fff5e92___Matt.S_CG 1409.jpg,9,Tomato_Septoria_leaf_spot,9,Tomato_Septoria_leaf_spot
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Septoria_leaf_spot/f4360fdc-ebcc-4ecd-8873-4fe37484e2dd___Matt.S_CG 0825.jpg,9,Tomato_Septoria_leaf_spot,9,Tomato_Septoria_leaf_spot
-/content/dataset_mixed_v3/test_plantvillage/Tomato_Septoria_leaf_spot/f4e9db97-3802-4b3c-8474-17aeaa385bb3___Matt.S_CG 1399.jpg,9,Tomato_Septoria_leaf_spot,6,Tomato_Early_blight
+/content/dataset_mixed_v3/test_plantvillage/Tomato_Septoria_leaf_spot/f4e9db97-3802-4b3c-8474-17aeaa385bb3___Matt.S_CG 1399.jpg,9,Tomato_Septoria_leaf_spot,9,Tomato_Septoria_leaf_spot
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Septoria_leaf_spot/f50b234d-3111-4084-9622-2c2553cc7407___JR_Sept.L.S 2676.jpg,9,Tomato_Septoria_leaf_spot,9,Tomato_Septoria_leaf_spot
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Septoria_leaf_spot/f56fd18d-3880-4e20-81e2-ac0f91804226___Keller.St_CG 1929.jpg,9,Tomato_Septoria_leaf_spot,9,Tomato_Septoria_leaf_spot
 /content/dataset_mixed_v3/test_plantvillage/Tomato_Septoria_leaf_spot/f625f335-81cc-4662-a250-f251b545690c___Matt.S_CG 7693.jpg,9,Tomato_Septoria_leaf_spot,9,Tomato_Septoria_leaf_spot
@@ -2127,12 +2127,12 @@ image_path,true_idx,true_label,pred_idx,pred_label
 /content/dataset_mixed_v3/test_plantvillage/Tomato__Target_Spot/15f2395b-7130-456a-8ad6-858481c5bf77___Com.G_TgS_FL 0960.jpg,11,Tomato__Target_Spot,11,Tomato__Target_Spot
 /content/dataset_mixed_v3/test_plantvillage/Tomato__Target_Spot/16717301-b559-40aa-94ce-d6a9f6e3f656___Com.G_TgS_FL 9886.jpg,11,Tomato__Target_Spot,11,Tomato__Target_Spot
 /content/dataset_mixed_v3/test_plantvillage/Tomato__Target_Spot/198836e7-53b2-41b0-b87a-e43f7d804dd2___Com.G_TgS_FL 8313.jpg,11,Tomato__Target_Spot,11,Tomato__Target_Spot
-/content/dataset_mixed_v3/test_plantvillage/Tomato__Target_Spot/1a519d98-24e1-48bc-af8b-1e9c6ede95e8___Com.G_TgS_FL 9678.jpg,11,Tomato__Target_Spot,11,Tomato__Target_Spot
+/content/dataset_mixed_v3/test_plantvillage/Tomato__Target_Spot/1a519d98-24e1-48bc-af8b-1e9c6ede95e8___Com.G_TgS_FL 9678.jpg,11,Tomato__Target_Spot,10,Tomato_Spider_mites_Two_spotted_spider_mite
 /content/dataset_mixed_v3/test_plantvillage/Tomato__Target_Spot/1bd1e7a3-614e-4ae4-8707-effd2b0e42fb___Com.G_TgS_FL 0688.jpg,11,Tomato__Target_Spot,11,Tomato__Target_Spot
 /content/dataset_mixed_v3/test_plantvillage/Tomato__Target_Spot/1dcaf64c-19e6-4854-8d99-53c30dbefcef___Com.G_TgS_FL 0999.jpg,11,Tomato__Target_Spot,11,Tomato__Target_Spot
 /content/dataset_mixed_v3/test_plantvillage/Tomato__Target_Spot/1e5f36a1-69fd-4256-be5d-ae451546b94c___Com.G_TgS_FL 8094.jpg,11,Tomato__Target_Spot,11,Tomato__Target_Spot
 /content/dataset_mixed_v3/test_plantvillage/Tomato__Target_Spot/20e074f5-27bb-48ac-8cb6-bb6586f3aeaa___Com.G_TgS_FL 8200.jpg,11,Tomato__Target_Spot,11,Tomato__Target_Spot
-/content/dataset_mixed_v3/test_plantvillage/Tomato__Target_Spot/21aa9ddb-0051-41c7-b1e3-316c20c64483___Com.G_TgS_FL 8151.jpg,11,Tomato__Target_Spot,10,Tomato_Spider_mites_Two_spotted_spider_mite
+/content/dataset_mixed_v3/test_plantvillage/Tomato__Target_Spot/21aa9ddb-0051-41c7-b1e3-316c20c64483___Com.G_TgS_FL 8151.jpg,11,Tomato__Target_Spot,11,Tomato__Target_Spot
 /content/dataset_mixed_v3/test_plantvillage/Tomato__Target_Spot/21c3078a-7741-49f6-87af-394cc005e18f___Com.G_TgS_FL 7891.jpg,11,Tomato__Target_Spot,11,Tomato__Target_Spot
 /content/dataset_mixed_v3/test_plantvillage/Tomato__Target_Spot/225b37a6-449f-4436-92be-ae3299f968a4___Com.G_TgS_FL 8197.jpg,11,Tomato__Target_Spot,11,Tomato__Target_Spot
 /content/dataset_mixed_v3/test_plantvillage/Tomato__Target_Spot/237b9b0e-f844-4727-8664-00778b6af294___Com.G_TgS_FL 0792.jpg,11,Tomato__Target_Spot,11,Tomato__Target_Spot
@@ -2163,7 +2163,7 @@ image_path,true_idx,true_label,pred_idx,pred_label
 /content/dataset_mixed_v3/test_plantvillage/Tomato__Target_Spot/48441a2c-514b-4cc4-a4ff-fe22e330e7c9___Com.G_TgS_FL 9900.jpg,11,Tomato__Target_Spot,11,Tomato__Target_Spot
 /content/dataset_mixed_v3/test_plantvillage/Tomato__Target_Spot/4923e26b-1dbd-44eb-b2b8-d68a8c323376___Com.G_TgS_FL 1055.jpg,11,Tomato__Target_Spot,11,Tomato__Target_Spot
 /content/dataset_mixed_v3/test_plantvillage/Tomato__Target_Spot/49293c7e-61c1-48eb-947c-b3dd696ec699___Com.G_TgS_FL 9945.jpg,11,Tomato__Target_Spot,11,Tomato__Target_Spot
-/content/dataset_mixed_v3/test_plantvillage/Tomato__Target_Spot/4b5b48f8-7d82-400a-af7a-43f7804896c6___Com.G_TgS_FL 9762.jpg,11,Tomato__Target_Spot,11,Tomato__Target_Spot
+/content/dataset_mixed_v3/test_plantvillage/Tomato__Target_Spot/4b5b48f8-7d82-400a-af7a-43f7804896c6___Com.G_TgS_FL 9762.jpg,11,Tomato__Target_Spot,10,Tomato_Spider_mites_Two_spotted_spider_mite
 /content/dataset_mixed_v3/test_plantvillage/Tomato__Target_Spot/4d1a4a12-f8e4-4ff1-bdba-362f986600e2___Com.G_TgS_FL 1064.jpg,11,Tomato__Target_Spot,11,Tomato__Target_Spot
 /content/dataset_mixed_v3/test_plantvillage/Tomato__Target_Spot/4ec88bab-c631-438f-84dd-1645e7312905___Com.G_TgS_FL 0683.jpg,11,Tomato__Target_Spot,11,Tomato__Target_Spot
 /content/dataset_mixed_v3/test_plantvillage/Tomato__Target_Spot/51698ae7-17c3-4596-89f0-6f7f570384e1___Com.G_TgS_FL 1073.jpg,11,Tomato__Target_Spot,11,Tomato__Target_Spot
@@ -2285,7 +2285,7 @@ image_path,true_idx,true_label,pred_idx,pred_label
 /content/dataset_mixed_v3/test_plantvillage/Tomato__Target_Spot/d10a8e5b-bf53-45de-adbe-ea42f9bcb937___Com.G_TgS_FL 9910.jpg,11,Tomato__Target_Spot,11,Tomato__Target_Spot
 /content/dataset_mixed_v3/test_plantvillage/Tomato__Target_Spot/d14316d2-f733-4b05-933e-bb29ab3af867___Com.G_TgS_FL 1128.jpg,11,Tomato__Target_Spot,11,Tomato__Target_Spot
 /content/dataset_mixed_v3/test_plantvillage/Tomato__Target_Spot/d1c4acfe-82e8-4f48-b8c7-39074dfe6f9e___Com.G_TgS_FL 9784.jpg,11,Tomato__Target_Spot,11,Tomato__Target_Spot
-/content/dataset_mixed_v3/test_plantvillage/Tomato__Target_Spot/d1d80c6c-3fe9-4e82-9802-151bc468e862___Com.G_TgS_FL 0660.jpg,11,Tomato__Target_Spot,14,Tomato_healthy
+/content/dataset_mixed_v3/test_plantvillage/Tomato__Target_Spot/d1d80c6c-3fe9-4e82-9802-151bc468e862___Com.G_TgS_FL 0660.jpg,11,Tomato__Target_Spot,11,Tomato__Target_Spot
 /content/dataset_mixed_v3/test_plantvillage/Tomato__Target_Spot/d2df4cfb-7564-43f8-9d6e-0ddbbf6bd141___Com.G_TgS_FL 7937.jpg,11,Tomato__Target_Spot,11,Tomato__Target_Spot
 /content/dataset_mixed_v3/test_plantvillage/Tomato__Target_Spot/d36367e0-e34d-4d67-804d-c5d466a5eb9c___Com.G_TgS_FL 0896.jpg,11,Tomato__Target_Spot,11,Tomato__Target_Spot
 /content/dataset_mixed_v3/test_plantvillage/Tomato__Target_Spot/d55566ba-9716-42ea-a474-9850db0811d6___Com.G_TgS_FL 0895.jpg,11,Tomato__Target_Spot,11,Tomato__Target_Spot
@@ -2294,7 +2294,7 @@ image_path,true_idx,true_label,pred_idx,pred_label
 /content/dataset_mixed_v3/test_plantvillage/Tomato__Target_Spot/d7b51750-838a-4abb-9d0a-d56bc5a64df2___Com.G_TgS_FL 0021.jpg,11,Tomato__Target_Spot,11,Tomato__Target_Spot
 /content/dataset_mixed_v3/test_plantvillage/Tomato__Target_Spot/d8831d7b-d7fa-4c23-a657-5ab283ecca97___Com.G_TgS_FL 8054.jpg,11,Tomato__Target_Spot,11,Tomato__Target_Spot
 /content/dataset_mixed_v3/test_plantvillage/Tomato__Target_Spot/d8d78885-7101-4e1a-b1fb-e2dc4a61b976___Com.G_TgS_FL 9783.jpg,11,Tomato__Target_Spot,11,Tomato__Target_Spot
-/content/dataset_mixed_v3/test_plantvillage/Tomato__Target_Spot/da0e1f6d-8daa-4ca4-9776-08ce115d3d04___Com.G_TgS_FL 9680.jpg,11,Tomato__Target_Spot,11,Tomato__Target_Spot
+/content/dataset_mixed_v3/test_plantvillage/Tomato__Target_Spot/da0e1f6d-8daa-4ca4-9776-08ce115d3d04___Com.G_TgS_FL 9680.jpg,11,Tomato__Target_Spot,10,Tomato_Spider_mites_Two_spotted_spider_mite
 /content/dataset_mixed_v3/test_plantvillage/Tomato__Target_Spot/dbb50cba-a410-49af-a95f-ac53d5fc9af3___Com.G_TgS_FL 8295.jpg,11,Tomato__Target_Spot,11,Tomato__Target_Spot
 /content/dataset_mixed_v3/test_plantvillage/Tomato__Target_Spot/df537b68-86d4-4bdb-9c92-1fee207aac5c___Com.G_TgS_FL 0941.jpg,11,Tomato__Target_Spot,11,Tomato__Target_Spot
 /content/dataset_mixed_v3/test_plantvillage/Tomato__Target_Spot/e0c87a77-8444-4ef8-bb83-5232c0deea03___Com.G_TgS_FL 8202.jpg,11,Tomato__Target_Spot,11,Tomato__Target_Spot
@@ -2312,7 +2312,7 @@ image_path,true_idx,true_label,pred_idx,pred_label
 /content/dataset_mixed_v3/test_plantvillage/Tomato__Target_Spot/edadae08-050c-4672-aa68-f53373fbb651___Com.G_TgS_FL 8355.jpg,11,Tomato__Target_Spot,11,Tomato__Target_Spot
 /content/dataset_mixed_v3/test_plantvillage/Tomato__Target_Spot/edfd6f89-1cb0-417a-8126-49c00831747e___Com.G_TgS_FL 0672.jpg,11,Tomato__Target_Spot,11,Tomato__Target_Spot
 /content/dataset_mixed_v3/test_plantvillage/Tomato__Target_Spot/ef37abe7-f6e6-4735-9f2e-f68ef47f3d81___Com.G_TgS_FL 8312.jpg,11,Tomato__Target_Spot,11,Tomato__Target_Spot
-/content/dataset_mixed_v3/test_plantvillage/Tomato__Target_Spot/ef8ab838-77f2-4046-af5d-935b178f910b___Com.G_TgS_FL 8050.jpg,11,Tomato__Target_Spot,11,Tomato__Target_Spot
+/content/dataset_mixed_v3/test_plantvillage/Tomato__Target_Spot/ef8ab838-77f2-4046-af5d-935b178f910b___Com.G_TgS_FL 8050.jpg,11,Tomato__Target_Spot,0,Pepper__bell___Bacterial_spot
 /content/dataset_mixed_v3/test_plantvillage/Tomato__Target_Spot/efa8a3d8-caf5-438e-bcce-ad8ed2f2929f___Com.G_TgS_FL 7881.jpg,11,Tomato__Target_Spot,11,Tomato__Target_Spot
 /content/dataset_mixed_v3/test_plantvillage/Tomato__Target_Spot/f3e4c805-e288-408d-860f-ddf0ee23fead___Com.G_TgS_FL 0968.jpg,11,Tomato__Target_Spot,11,Tomato__Target_Spot
 /content/dataset_mixed_v3/test_plantvillage/Tomato__Target_Spot/f7a859bc-fcd9-4317-8ce6-f2af5ac56431___Com.G_TgS_FL 9692.jpg,11,Tomato__Target_Spot,11,Tomato__Target_Spot
@@ -2439,7 +2439,7 @@ image_path,true_idx,true_label,pred_idx,pred_label
 /content/dataset_mixed_v3/test_plantvillage/Tomato__Tomato_YellowLeaf__Curl_Virus/24465d56-2ed5-458e-86f8-b79baf8f129c___YLCV_GCREC 2917.jpg,12,Tomato__Tomato_YellowLeaf__Curl_Virus,12,Tomato__Tomato_YellowLeaf__Curl_Virus
 /content/dataset_mixed_v3/test_plantvillage/Tomato__Tomato_YellowLeaf__Curl_Virus/24473f5a-6be1-41d6-a3b6-ab4ffd4423cd___YLCV_NREC 2076.jpg,12,Tomato__Tomato_YellowLeaf__Curl_Virus,12,Tomato__Tomato_YellowLeaf__Curl_Virus
 /content/dataset_mixed_v3/test_plantvillage/Tomato__Tomato_YellowLeaf__Curl_Virus/2456f394-fa5a-49fe-a277-1e349c05eeca___UF.GRC_YLCV_Lab 03283.jpg,12,Tomato__Tomato_YellowLeaf__Curl_Virus,12,Tomato__Tomato_YellowLeaf__Curl_Virus
-/content/dataset_mixed_v3/test_plantvillage/Tomato__Tomato_YellowLeaf__Curl_Virus/24e17354-b47a-4d44-8164-97c0a4e24806___UF.GRC_YLCV_Lab 08458.jpg,12,Tomato__Tomato_YellowLeaf__Curl_Virus,12,Tomato__Tomato_YellowLeaf__Curl_Virus
+/content/dataset_mixed_v3/test_plantvillage/Tomato__Tomato_YellowLeaf__Curl_Virus/24e17354-b47a-4d44-8164-97c0a4e24806___UF.GRC_YLCV_Lab 08458.jpg,12,Tomato__Tomato_YellowLeaf__Curl_Virus,5,Tomato_Bacterial_spot
 /content/dataset_mixed_v3/test_plantvillage/Tomato__Tomato_YellowLeaf__Curl_Virus/255d2f78-a202-4eb2-ac22-c378543879c8___UF.GRC_YLCV_Lab 03375.jpg,12,Tomato__Tomato_YellowLeaf__Curl_Virus,12,Tomato__Tomato_YellowLeaf__Curl_Virus
 /content/dataset_mixed_v3/test_plantvillage/Tomato__Tomato_YellowLeaf__Curl_Virus/2567dfac-4dbf-4ad8-a538-e239f15cefb0___YLCV_NREC 2337.jpg,12,Tomato__Tomato_YellowLeaf__Curl_Virus,12,Tomato__Tomato_YellowLeaf__Curl_Virus
 /content/dataset_mixed_v3/test_plantvillage/Tomato__Tomato_YellowLeaf__Curl_Virus/26017f82-c32f-4316-8dd9-559a008788e8___UF.GRC_YLCV_Lab 02797.jpg,12,Tomato__Tomato_YellowLeaf__Curl_Virus,12,Tomato__Tomato_YellowLeaf__Curl_Virus
@@ -2488,7 +2488,7 @@ image_path,true_idx,true_label,pred_idx,pred_label
 /content/dataset_mixed_v3/test_plantvillage/Tomato__Tomato_YellowLeaf__Curl_Virus/33f08569-627c-40ad-b02a-f62c801ccf58___YLCV_GCREC 2367.jpg,12,Tomato__Tomato_YellowLeaf__Curl_Virus,12,Tomato__Tomato_YellowLeaf__Curl_Virus
 /content/dataset_mixed_v3/test_plantvillage/Tomato__Tomato_YellowLeaf__Curl_Virus/3470044e-2e27-48f9-be10-0c87bdfc314c___UF.GRC_YLCV_Lab 01316.jpg,12,Tomato__Tomato_YellowLeaf__Curl_Virus,12,Tomato__Tomato_YellowLeaf__Curl_Virus
 /content/dataset_mixed_v3/test_plantvillage/Tomato__Tomato_YellowLeaf__Curl_Virus/347a0845-117b-4389-8265-8c635a362e90___YLCV_GCREC 2649.jpg,12,Tomato__Tomato_YellowLeaf__Curl_Virus,12,Tomato__Tomato_YellowLeaf__Curl_Virus
-/content/dataset_mixed_v3/test_plantvillage/Tomato__Tomato_YellowLeaf__Curl_Virus/3546c115-592a-4574-a070-3c3a3bddb5d2___UF.GRC_YLCV_Lab 08490.jpg,12,Tomato__Tomato_YellowLeaf__Curl_Virus,5,Tomato_Bacterial_spot
+/content/dataset_mixed_v3/test_plantvillage/Tomato__Tomato_YellowLeaf__Curl_Virus/3546c115-592a-4574-a070-3c3a3bddb5d2___UF.GRC_YLCV_Lab 08490.jpg,12,Tomato__Tomato_YellowLeaf__Curl_Virus,12,Tomato__Tomato_YellowLeaf__Curl_Virus
 /content/dataset_mixed_v3/test_plantvillage/Tomato__Tomato_YellowLeaf__Curl_Virus/35515968-5714-4c60-ac4d-c3e74500012a___UF.GRC_YLCV_Lab 08532.jpg,12,Tomato__Tomato_YellowLeaf__Curl_Virus,12,Tomato__Tomato_YellowLeaf__Curl_Virus
 /content/dataset_mixed_v3/test_plantvillage/Tomato__Tomato_YellowLeaf__Curl_Virus/357c7d95-3093-4cbf-abfa-c45a061db7a4___UF.GRC_YLCV_Lab 01440.jpg,12,Tomato__Tomato_YellowLeaf__Curl_Virus,12,Tomato__Tomato_YellowLeaf__Curl_Virus
 /content/dataset_mixed_v3/test_plantvillage/Tomato__Tomato_YellowLeaf__Curl_Virus/3656643f-a6d2-4fbd-a823-c9a592fc824b___UF.GRC_YLCV_Lab 01794.jpg,12,Tomato__Tomato_YellowLeaf__Curl_Virus,12,Tomato__Tomato_YellowLeaf__Curl_Virus
@@ -2699,7 +2699,7 @@ image_path,true_idx,true_label,pred_idx,pred_label
 /content/dataset_mixed_v3/test_plantvillage/Tomato__Tomato_YellowLeaf__Curl_Virus/7429dac6-3f02-4530-a856-63095e8644df___YLCV_NREC 0082.jpg,12,Tomato__Tomato_YellowLeaf__Curl_Virus,12,Tomato__Tomato_YellowLeaf__Curl_Virus
 /content/dataset_mixed_v3/test_plantvillage/Tomato__Tomato_YellowLeaf__Curl_Virus/74511db1-33bc-4c6c-8974-2e429535bd80___YLCV_GCREC 5132.jpg,12,Tomato__Tomato_YellowLeaf__Curl_Virus,12,Tomato__Tomato_YellowLeaf__Curl_Virus
 /content/dataset_mixed_v3/test_plantvillage/Tomato__Tomato_YellowLeaf__Curl_Virus/75021301-584e-4f18-af3f-967e4155fc1a___YLCV_GCREC 5160.jpg,12,Tomato__Tomato_YellowLeaf__Curl_Virus,12,Tomato__Tomato_YellowLeaf__Curl_Virus
-/content/dataset_mixed_v3/test_plantvillage/Tomato__Tomato_YellowLeaf__Curl_Virus/753d6a80-8356-49ba-a90e-80062d4218c5___UF.GRC_YLCV_Lab 08541.jpg,12,Tomato__Tomato_YellowLeaf__Curl_Virus,5,Tomato_Bacterial_spot
+/content/dataset_mixed_v3/test_plantvillage/Tomato__Tomato_YellowLeaf__Curl_Virus/753d6a80-8356-49ba-a90e-80062d4218c5___UF.GRC_YLCV_Lab 08541.jpg,12,Tomato__Tomato_YellowLeaf__Curl_Virus,12,Tomato__Tomato_YellowLeaf__Curl_Virus
 /content/dataset_mixed_v3/test_plantvillage/Tomato__Tomato_YellowLeaf__Curl_Virus/75dd0ad6-c0c5-457a-80e4-e967b7330350___YLCV_NREC 0178.jpg,12,Tomato__Tomato_YellowLeaf__Curl_Virus,12,Tomato__Tomato_YellowLeaf__Curl_Virus
 /content/dataset_mixed_v3/test_plantvillage/Tomato__Tomato_YellowLeaf__Curl_Virus/7627a6fe-8aff-432d-ab91-9dbd2c44db67___UF.GRC_YLCV_Lab 02147.jpg,12,Tomato__Tomato_YellowLeaf__Curl_Virus,12,Tomato__Tomato_YellowLeaf__Curl_Virus
 /content/dataset_mixed_v3/test_plantvillage/Tomato__Tomato_YellowLeaf__Curl_Virus/763847e8-25e2-4e58-a3db-81cfc5a26333___UF.GRC_YLCV_Lab 01705.jpg,12,Tomato__Tomato_YellowLeaf__Curl_Virus,12,Tomato__Tomato_YellowLeaf__Curl_Virus
@@ -2737,7 +2737,7 @@ image_path,true_idx,true_label,pred_idx,pred_label
 /content/dataset_mixed_v3/test_plantvillage/Tomato__Tomato_YellowLeaf__Curl_Virus/81b76342-4d13-4f96-9c4d-ccf4865b3171___YLCV_GCREC 2412.jpg,12,Tomato__Tomato_YellowLeaf__Curl_Virus,12,Tomato__Tomato_YellowLeaf__Curl_Virus
 /content/dataset_mixed_v3/test_plantvillage/Tomato__Tomato_YellowLeaf__Curl_Virus/81c2cdcc-9254-45b3-8d53-6a928179a925___YLCV_NREC 2991.jpg,12,Tomato__Tomato_YellowLeaf__Curl_Virus,12,Tomato__Tomato_YellowLeaf__Curl_Virus
 /content/dataset_mixed_v3/test_plantvillage/Tomato__Tomato_YellowLeaf__Curl_Virus/81cd10d6-3261-47dd-b09d-2e36f56e5c4d___YLCV_GCREC 5253.jpg,12,Tomato__Tomato_YellowLeaf__Curl_Virus,12,Tomato__Tomato_YellowLeaf__Curl_Virus
-/content/dataset_mixed_v3/test_plantvillage/Tomato__Tomato_YellowLeaf__Curl_Virus/81e6f827-fdda-4e3d-8af8-ac0fbec4e86b___UF.GRC_YLCV_Lab 08493.jpg,12,Tomato__Tomato_YellowLeaf__Curl_Virus,5,Tomato_Bacterial_spot
+/content/dataset_mixed_v3/test_plantvillage/Tomato__Tomato_YellowLeaf__Curl_Virus/81e6f827-fdda-4e3d-8af8-ac0fbec4e86b___UF.GRC_YLCV_Lab 08493.jpg,12,Tomato__Tomato_YellowLeaf__Curl_Virus,12,Tomato__Tomato_YellowLeaf__Curl_Virus
 /content/dataset_mixed_v3/test_plantvillage/Tomato__Tomato_YellowLeaf__Curl_Virus/8202d08a-a2db-4257-9eab-117ad7cd3aa5___UF.GRC_YLCV_Lab 09522.jpg,12,Tomato__Tomato_YellowLeaf__Curl_Virus,12,Tomato__Tomato_YellowLeaf__Curl_Virus
 /content/dataset_mixed_v3/test_plantvillage/Tomato__Tomato_YellowLeaf__Curl_Virus/828544ef-a267-4563-9fcd-400db07ffc2a___YLCV_NREC 0091.jpg,12,Tomato__Tomato_YellowLeaf__Curl_Virus,12,Tomato__Tomato_YellowLeaf__Curl_Virus
 /content/dataset_mixed_v3/test_plantvillage/Tomato__Tomato_YellowLeaf__Curl_Virus/833c9b1e-4ce1-495d-b9a5-83295451f453___YLCV_NREC 2459.jpg,12,Tomato__Tomato_YellowLeaf__Curl_Virus,12,Tomato__Tomato_YellowLeaf__Curl_Virus
