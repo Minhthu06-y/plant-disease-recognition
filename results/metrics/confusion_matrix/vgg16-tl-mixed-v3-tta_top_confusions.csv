@@ -1,0 +1,13 @@
+﻿nhãn thật,bị đoán thành,số mẫu,tỷ lệ trong lớp thật
+Tomato_Early_blight,Tomato_Late_blight,4,0.02666666666666667
+Tomato_Early_blight,Tomato__Target_Spot,4,0.02666666666666667
+Tomato__Tomato_YellowLeaf__Curl_Virus,Tomato_Bacterial_spot,4,0.008316008316008316
+Tomato_Early_blight,Tomato_Septoria_leaf_spot,2,0.013333333333333334
+Potato___Late_blight,Tomato_Late_blight,1,0.006666666666666667
+Potato___Late_blight,Tomato_Septoria_leaf_spot,1,0.006666666666666667
+Tomato_Early_blight,Tomato_Bacterial_spot,1,0.006666666666666667
+Tomato__Target_Spot,Tomato_Spider_mites_Two_spotted_spider_mite,1,0.004739336492890996
+Tomato__Target_Spot,Tomato_healthy,1,0.004739336492890996
+Tomato_Septoria_leaf_spot,Tomato_Early_blight,1,0.0037735849056603774
+Tomato_Late_blight,Tomato_Septoria_leaf_spot,1,0.0035087719298245615
+Tomato_Late_blight,Tomato_healthy,1,0.0035087719298245615

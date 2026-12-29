@@ -1,0 +1,7 @@
+﻿split_a,split_b,images_a,images_b,byte_identical_hashes,decoded_rgb_identical_hashes,status
+train,val,17249,3517,0,0,PASS
+train,test_plantvillage,17249,3094,0,0,PASS
+train,test_outdoor,17249,462,0,0,PASS
+val,test_plantvillage,3517,3094,0,0,PASS
+val,test_outdoor,3517,462,0,0,PASS
+test_plantvillage,test_outdoor,3094,462,0,0,PASS

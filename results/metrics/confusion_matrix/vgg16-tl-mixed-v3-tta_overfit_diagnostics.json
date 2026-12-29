@@ -1,0 +1,14 @@
+{
+  "run_id": "vgg16-tl-mixed-v3-tta",
+  "epochs_recorded": 30,
+  "checkpoint_selection_metric": "Val Balanced F1",
+  "best_val_balanced_f1_epoch": 29,
+  "best_val_balanced_f1": 0.8200607377556344,
+  "final_train_accuracy": 0.9943287037037037,
+  "final_val_accuracy": 0.953651266748255,
+  "final_accuracy_gap_percentage_points": 4.067743695544879,
+  "final_train_loss": 0.35735518899228835,
+  "final_val_loss": 0.467506016926332,
+  "final_loss_gap_val_minus_train": 0.11015082793404363,
+  "final_val_balanced_f1": 0.8148956744056348
+}
