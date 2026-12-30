@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import torch
 from torch import nn
+from torchvision.models import efficientnet_b0
 
 
 class VGG_CNN(nn.Module):
@@ -180,11 +181,34 @@ class VGG16_BN(nn.Module):
         return self.classifier(x)
 
 
+class EfficientNetB0_TL(nn.Module):
+    """EfficientNet-B0 và head của notebook 06."""
+
+    def __init__(self, num_classes: int):
+        super().__init__()
+        backbone = efficientnet_b0(weights=None)
+        self.features = backbone.features
+        self.avgpool = backbone.avgpool
+        self.classifier = nn.Sequential(
+            nn.Flatten(),
+            nn.Dropout(p=0.4),
+            nn.Linear(1280, 256, bias=False),
+            nn.BatchNorm1d(256),
+            nn.ReLU(inplace=True),
+            nn.Dropout(p=0.3),
+            nn.Linear(256, num_classes),
+        )
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        return self.classifier(self.avgpool(self.features(x)))
+
+
 def build_demo_model(architecture: str, num_classes: int) -> nn.Module:
     builders = {
         "vgg_cnn": VGG_CNN,
         "vgg_cnn_se": VGG_CNN_SE,
         "vgg16_bn": VGG16_BN,
+        "efficientnet_b0": EfficientNetB0_TL,
     }
     try:
         return builders[architecture](num_classes=num_classes)

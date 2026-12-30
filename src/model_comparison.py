@@ -22,6 +22,7 @@ import torch.nn as nn
 from PIL import Image
 from sklearn.metrics import accuracy_score, precision_recall_fscore_support
 from torch.utils.data import DataLoader, Dataset
+from torchvision.models import efficientnet_b0
 
 from src.preprocessing import build_torchvision_transforms
 
@@ -54,10 +55,10 @@ MODELS = (
               "Mixed-v2; resize 224; mixed_v2 mean/std; shared random crop/flip/rotation/color/erase", "None (from scratch)"),
     ModelSpec("04", "04 VGG-CNN-SE", "04_vgg-cnn-se-mixed-v2", "vgg_cnn_se_mixed_v2.pth", "vgg_cnn_se", "mixed_v2",
               "Mixed-v2; resize 224; mixed_v2 mean/std; shared random crop/flip/rotation/color/erase", "None (from scratch)"),
-    ModelSpec("05", "05 VGG16-BN TL Mixed-v2", "05_vgg16-tl-mixed-v2", "vgg16_tl_mixed_v2.pth", "vgg16_bn", "imagenet",
-              "Mixed-v2; resize 224; ImageNet mean/std; shared random crop/flip/rotation/color/erase", "Torchvision VGG16-BN IMAGENET1K_V1"),
-    ModelSpec("06", "06 VGG16-BN TL Mixed-v3", "06_vgg16-tl-mixed-v3-tta", "vgg16_tl_mixed_v3_tta.pth", "vgg16_bn", "imagenet",
-              "Mixed-v3; resize 224; ImageNet mean/std; shared random crop/flip/rotation/color/erase", "Torchvision VGG16-BN IMAGENET1K_V1"),
+    ModelSpec("05", "05 VGG-CNN-SE Mixed-v3", "05_vgg-cnn-se-mixed-v3", "05_vgg_cnn_se_mixed_v3.pth", "vgg_cnn_se", "mixed_v3",
+              "Mixed-v3; resize 224; mixed_v3 mean/std; shared random crop/flip/rotation/color/erase", "None (from scratch)"),
+    ModelSpec("06", "06 EfficientNet-B0 TL Mixed-v3", "06_efficientnet-b0-tl-mixed-v3", "06_efficientnet_b0_tl_mixed_v3.pth", "efficientnet_b0", "imagenet",
+              "Mixed-v3; resize 224; ImageNet mean/std; shared random crop/flip/rotation/color/erase", "Torchvision EfficientNet-B0 IMAGENET1K_V1"),
 )
 
 class VGG_CNN(nn.Module):
@@ -139,7 +140,7 @@ class VGG_CNN_SE(nn.Module):
         return self.classifier(x)
 
 class VGG16_BN(nn.Module):
-    """Backbone VGG16-BN tường minh với classifier của checkpoint 05 và 06."""
+    """Backbone VGG16-BN tường minh với classifier của checkpoint VGG16-BN."""
 
     def __init__(self, num_classes: int = 15):
         super().__init__()
@@ -169,8 +170,26 @@ class VGG16_BN(nn.Module):
         x = self.avgpool(self.features(x))
         return self.classifier(torch.flatten(x, 1))
 
+class EfficientNetB0_TL(nn.Module):
+    """Backbone EfficientNet-B0 và classifier của checkpoint 06."""
+
+    def __init__(self, num_classes: int = 15):
+        super().__init__()
+        backbone = efficientnet_b0(weights=None)
+        self.features = backbone.features
+        self.avgpool = backbone.avgpool
+        self.classifier = nn.Sequential(
+            nn.Flatten(), nn.Dropout(0.4), nn.Linear(1280, 256, bias=False),
+            nn.BatchNorm1d(256), nn.ReLU(inplace=True), nn.Dropout(0.3),
+            nn.Linear(256, num_classes),
+        )
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        return self.classifier(self.avgpool(self.features(x)))
+
 def _build_model(architecture: str, num_classes: int) -> nn.Module:
-    builders = {"vgg_cnn": VGG_CNN, "vgg_cnn_se": VGG_CNN_SE, "vgg16_bn": VGG16_BN}
+    builders = {"vgg_cnn": VGG_CNN, "vgg_cnn_se": VGG_CNN_SE, "vgg16_bn": VGG16_BN,
+                "efficientnet_b0": EfficientNetB0_TL}
     return builders[architecture](num_classes=num_classes)
 
 def _read_archive(archive_path: Path) -> tuple[list[str], dict[str, list[tuple[str, int]]]]:
@@ -273,7 +292,7 @@ class ZipImageDataset(Dataset):
         self.archive.close()
 
 def _transform(norm_mode: str):
-    if norm_mode not in {"imagenet", "mixed_v2"}:
+    if norm_mode not in {"imagenet", "mixed_v2", "mixed_v3"}:
         raise ValueError(f"Preprocessing chưa khai báo: {norm_mode}")
     return build_torchvision_transforms(
         image_size=(224, 224), norm_mode=norm_mode, use_augmentation=False,
@@ -377,9 +396,6 @@ def _evaluation_rows(root: Path, batch_size: int, device: torch.device,
         model = model.to(device).eval()
         transform = _transform(spec.norm_mode)
         variants = [(spec.key, spec.name, False)]
-        if spec.key == "06":
-            variants = [("06_tta", "06 VGG16-BN (TTA 3 lượt)", True)]
-
         for model_id, model_name, use_tta in variants:
             latency = _latency_ms(model, device, use_tta, eval_amp)
             for split in SPLITS:
@@ -422,7 +438,7 @@ def _evaluation_rows(root: Path, batch_size: int, device: torch.device,
 
 def _comparison_deltas(metrics: pd.DataFrame) -> pd.DataFrame:
     order = {"01": None, "02": "01", "03": "02", "04": "03", "05": "04",
-             "06_tta": "05"}
+             "06": "05"}
     rows = []
     test_rows = metrics[metrics["split"].str.startswith("test_")]
     for _, current in test_rows.iterrows():
@@ -496,41 +512,31 @@ def _plot_class_f1(class_f1: pd.DataFrame, path: Path) -> None:
     plt.close(fig)
 
 def _reference_check(metrics: pd.DataFrame, metadata: dict[str, dict[str, Any]]) -> pd.DataFrame:
-    """Đối chiếu metric đã lưu: 01–05 trên PV, 06 TTA trên Outdoor."""
+    """Đối chiếu metric đã lưu: 01–04 trên PV, 05–06 trên cả hai test mixed-v3."""
     refs = []
     for spec in MODELS:
-        if spec.key == "06":
-            # PlantVillage đã lưu được đo không TTA nên không đối chiếu với lượt TTA.
-            expected_rows = (("06_tta", "test_outdoor", "test_outdoor"),)
-        elif spec.key == "01":
-            expected_rows = (("01", "test_plantvillage", "root"),)
-        else:
-            expected_rows = ((spec.key, "test_plantvillage", "test_plantvillage"),)
         saved = metadata[spec.key]
-        for model_id, split, key in expected_rows:
-            if key == "root":
-                expected = {"accuracy": saved["test_accuracy"], "macro_f1": saved["test_macro_f1"]}
-            else:
-                expected = saved[key]
-            measured = metrics[(metrics.model_id == model_id) & (metrics.split == split)].iloc[0]
+        same_split = spec.key in {"05", "06"}
+        splits = ("test_plantvillage", "test_outdoor") if same_split else ("test_plantvillage",)
+        for split in splits:
             if spec.key == "01":
+                expected = {"accuracy": saved["test_accuracy"], "macro_f1": saved["test_macro_f1"]}
                 source_split = "historical raw PlantVillage test"
-                note = "Khác split và khác ảnh đầu vào; chỉ metric re-eval mixed-v3 dùng cho so sánh ngang hàng."
-            elif spec.key in {"02", "03", "04", "05"}:
-                source_split = "historical mixed-v2 test_plantvillage"
-                note = "Khác phiên bản split; chỉ metric re-eval mixed-v3 dùng cho so sánh ngang hàng."
             else:
-                source_split = "mixed-v3"
-                note = "Split tương đương; TTA vẫn phải khớp theo hàng/config được chỉ định."
+                expected = saved[split]
+                source_split = "mixed-v3" if same_split else "historical mixed-v2 test_plantvillage"
+            measured = metrics[(metrics.model_id == spec.key) & (metrics.split == split)].iloc[0]
             refs.append({
-                "model_id": model_id, "model": measured["model"], "split": split,
+                "model_id": spec.key, "model": measured["model"], "split": split,
                 "saved_metric_source_split": source_split,
-                "same_split_as_current": spec.key == "06",
+                "same_split_as_current": same_split,
                 "accuracy_saved": expected["accuracy"], "accuracy_rerun": measured["accuracy"],
                 "macro_f1_saved": expected["macro_f1"], "macro_f1_rerun": measured["macro_f1"],
-                "match": bool(np.isclose(expected["accuracy"], measured["accuracy"], atol=1e-12)
-                              and np.isclose(expected["macro_f1"], measured["macro_f1"], atol=1e-10)),
-                "note": note,
+                # Cho phép lệch tối đa 0,5 điểm % do khác GPU/AMP (vài ảnh sát ranh giới).
+                "match": bool(abs(expected["accuracy"] - measured["accuracy"]) <= 0.005
+                              and abs(expected["macro_f1"] - measured["macro_f1"]) <= 0.005),
+                "note": ("Cùng split mixed-v3." if same_split else
+                         "Khác phiên bản split; chỉ metric re-eval mixed-v3 dùng để so ngang hàng."),
             })
     return pd.DataFrame(refs)
 
