@@ -538,8 +538,6 @@ def _analyze_single_upload(
 
 
 def _inject_styles() -> None:
-    # Không đặt cứng màu chữ và màu nền: Streamlit tự đổi theo chế độ sáng/tối của hệ thống.
-    # Các màu xanh dùng độ trong suốt nên hợp cả hai nền.
     st.markdown(
         """
         <style>
@@ -653,8 +651,10 @@ def _inject_styles() -> None:
 
 
 def _render_input_tips(source: str) -> None:
-    tips = ("Lấy nét rõ trên lá", "Ánh sáng đều, tránh bóng gắt",
-            "Để lá chiếm phần lớn khung hình", "Tránh nhiều lá che khuất nhau")
+    tips = ("• Lấy nét rõ trên lá",
+            "• Ánh sáng đều, tránh bóng gắt",
+            "• Để lá chiếm phần lớn khung hình",
+            "• Tránh nhiều lá che khuất nhau")
     st.markdown(
         '<div class="tips"><b>Gợi ý để kết quả tốt hơn</b>'
         + "".join(f"<div>{tip}</div>" for tip in tips) + "</div>",
@@ -662,6 +662,20 @@ def _render_input_tips(source: str) -> None:
     )
     if source == "camera":
         st.caption("Cho phép trình duyệt truy cập camera khi được hỏi.")
+
+
+def _score_chips(summary: dict[str, Any]) -> str:
+    """Tạo hai nhãn F1 cho mọi mô hình, dù tên khóa trong JSON khác nhau."""
+    # Mô hình 01 chỉ lưu F1 PlantVillage ở khóa "test_macro_f1".
+    plantvillage = summary.get("test_plantvillage") or {"macro_f1": summary.get("test_macro_f1")}
+    outdoor = summary.get("test_outdoor") or summary.get("test_plantdoc")
+
+    chips = ""
+    for title, result in (("F1 PlantVillage", plantvillage), ("F1 ngoài thực địa", outdoor)):
+        score = result.get("macro_f1") if isinstance(result, dict) else None
+        value = f"{score:.1%}" if score is not None else "chưa có số liệu"
+        chips += f'<span class="chip">{title}: {value}</span>'
+    return chips
 
 
 def main() -> None:
@@ -719,11 +733,7 @@ def main() -> None:
         except (OSError, ValueError, RuntimeError, KeyError) as exc:
             st.error(f"Không thể nạp mô hình: {exc}")
             st.stop()
-        chips = "".join(
-            f'<span class="chip">{title}: {summary[key]["macro_f1"]:.1%}</span>'
-            for key, title in (("test_plantvillage", "F1 PlantVillage"), ("test_outdoor", "F1 ngoài thực địa"))
-            if key in summary
-        )
+        chips = _score_chips(summary)
         settings_col.markdown(
             f'<div class="model-note">{spec["note"]}<br>{chips}</div>', unsafe_allow_html=True
         )
@@ -764,7 +774,7 @@ def main() -> None:
 
     st.markdown(
         '<div style="text-align:center;opacity:.65;padding-top:2rem">'
-        '🌱 Plant Disease Recognition · kết quả chỉ để tham khảo</div>',
+        '🌱 Plant Disease Recognition · Kết quả chỉ để tham khảo</div>',
         unsafe_allow_html=True,
     )
 
