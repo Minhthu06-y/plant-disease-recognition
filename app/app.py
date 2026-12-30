@@ -14,6 +14,7 @@ from io import BytesIO
 from pathlib import Path
 from typing import Any
 
+import cv2
 import numpy as np
 import streamlit as st
 import torch
@@ -39,36 +40,42 @@ HISTORY_DB = ROOT / "results" / "app_history.sqlite3"
 DEFAULT_MODEL = "06 · EfficientNet-B0 (đề xuất)"
 MODEL_OPTIONS: dict[str, dict[str, Any]] = {
     "06 · EfficientNet-B0 (đề xuất)": {
+        "use_processed_v2": True,
         "architecture": "efficientnet_b0",
         "norm_mode": "imagenet",
         "checkpoint": ROOT / "model" / "outputs" / "06_efficientnet-b0-tl-mixed-v3" / "06_efficientnet_b0_tl_mixed_v3.pth",
         "note": "Transfer learning trên dữ liệu mixed-v3. Được đánh giá tốt nhất, nên dùng khi không chắc.",
     },
     "01 · VGG-CNN Raw": {
+        "use_processed_v2": False,
         "architecture": "vgg_cnn",
         "norm_mode": "imagenet",
         "checkpoint": ROOT / "model" / "outputs" / "01_vgg-cnn-raw" / "model_from_scratch.pth",
         "note": "Mô hình nền, chỉ học ảnh PlantVillage gốc.",
     },
     "02 · VGG-CNN Mixed V2": {
+        "use_processed_v2": True,
         "architecture": "vgg_cnn",
         "norm_mode": "mixed_v2",
         "checkpoint": ROOT / "model" / "outputs" / "02_vgg-cnn-mixed-v2" / "vgg_cnn_mixed_v2.pth",
         "note": "Thêm ảnh ngoài thực địa vào dữ liệu train.",
     },
     "03 · VGG-CNN Focal": {
+        "use_processed_v2": True,
         "architecture": "vgg_cnn",
         "norm_mode": "mixed_v2",
         "checkpoint": ROOT / "model" / "outputs" / "03_vgg-cnn-mixed-v2-bal-focal" / "vgg_cnn_mixed_v2_bal_focal.pth",
         "note": "Cân bằng lớp và dùng Focal loss.",
     },
     "04 · VGG-CNN-SE Mixed V2": {
+        "use_processed_v2": True,
         "architecture": "vgg_cnn_se",
         "norm_mode": "mixed_v2",
         "checkpoint": ROOT / "model" / "outputs" / "04_vgg-cnn-se-mixed-v2" / "vgg_cnn_se_mixed_v2.pth",
         "note": "Mạng nhẹ có khối chú ý SE.",
     },
     "05 · VGG-CNN-SE Mixed V3": {
+        "use_processed_v2": True,
         "architecture": "vgg_cnn_se",
         "norm_mode": "mixed_v3",
         "checkpoint": ROOT / "model" / "outputs" / "05_vgg-cnn-se-mixed-v3" / "05_vgg_cnn_se_mixed_v3.pth",
@@ -270,19 +277,39 @@ def _prediction_status(label: str) -> tuple[str, str]:
     return "Chưa xác định tình trạng", "Hãy kiểm tra lại tên lớp trong metadata của mô hình."
 
 
+def _preview(image: np.ndarray | Image.Image) -> Image.Image:
+    """Bản thu nhỏ chỉ để hiển thị, không đưa vào mô hình."""
+    preview = Image.fromarray(image) if isinstance(image, np.ndarray) else image.copy()
+    preview.thumbnail((960, 960), Image.Resampling.BILINEAR)
+    return preview
+
+
 def _preprocess_with_trace(
     rgb_image: Image.Image,
     norm_mode: str,
+    use_processed_v2: bool,
     input_size: tuple[int, int] = (224, 224),
 ) -> tuple[torch.Tensor, list[dict[str, Any]], list[float], list[float]]:
-    """Thực hiện đúng Resize -> ToTensor -> Normalize và ghi lại ảnh các bước."""
+    """Tiền xử lý theo từng model và ghi lại ảnh các bước."""
     original = rgb_image.convert("RGB")
     source_size = original.size
-    resized = original.resize(
-        (input_size[1], input_size[0]), Image.Resampling.BILINEAR
-    )
-    original_preview = original.copy()
-    original_preview.thumbnail((960, 960), Image.Resampling.BILINEAR)
+    stages = [
+        {"name": "Ảnh gốc", "image": _preview(original), "caption": f"Kích thước nguồn: {source_size[0]} × {source_size[1]} px"},
+    ]
+    target = (input_size[1], input_size[0])
+    if use_processed_v2:
+        filtered = cv2.bilateralFilter(np.asarray(original), d=5, sigmaColor=15, sigmaSpace=15)
+        blurred = cv2.GaussianBlur(filtered, (0, 0), sigmaX=1.0)
+        sharpened = cv2.addWeighted(filtered, 1.35, blurred, -0.35, 0)
+        resized = Image.fromarray(cv2.resize(sharpened, target, interpolation=cv2.INTER_AREA))
+        stages += [
+            {"name": "Bilateral Filter", "image": _preview(filtered), "caption": "d=5, sigmaColor=15, sigmaSpace=15"},
+            {"name": "Unsharp Mask", "image": _preview(sharpened), "caption": "sigma=1.0, amount=0.35"},
+        ]
+        method = "INTER_AREA"
+    else:
+        resized = original.resize(target, Image.Resampling.BILINEAR)
+        method = "Bilinear"
     mean, std = resolve_norm_stats(norm_mode=norm_mode)
     unit_rgb = np.asarray(resized, dtype=np.float32) / 255.0
     normalized = (unit_rgb - np.asarray(mean, dtype=np.float32)) / np.asarray(
@@ -296,9 +323,8 @@ def _preprocess_with_trace(
     normalized_for_display = np.clip((normalized + 3.0) / 6.0 * 255.0, 0, 255).astype(
         np.uint8
     )
-    stages = [
-        {"name": "Ảnh gốc", "image": original_preview, "caption": f"Kích thước nguồn: {source_size[0]} × {source_size[1]} px"},
-        {"name": "Resize", "image": resized, "caption": f"Bilinear → {input_size[1]} × {input_size[0]} px"},
+    stages += [
+        {"name": "Resize", "image": resized, "caption": f"{method} → {input_size[1]} × {input_size[0]} px"},
         {"name": "ToTensor", "image": tensor_rgb, "caption": f"RGB float32, khoảng [{unit_rgb.min():.3f}, {unit_rgb.max():.3f}]"},
         {
             "name": "Normalize",
@@ -323,7 +349,9 @@ def _run_prediction(
     top_k: int = 3,
 ) -> dict[str, Any]:
     norm_mode = str(summary.get("norm_mode") or spec["norm_mode"])
-    tensor, stages, mean, std = _preprocess_with_trace(rgb_image, norm_mode)
+    tensor, stages, mean, std = _preprocess_with_trace(
+        rgb_image, norm_mode, spec["use_processed_v2"]
+    )
     device = get_device()
     tensor = tensor.to(device)
     use_tta = bool(summary.get("use_tta", False))
@@ -354,7 +382,9 @@ def _run_prediction(
 
     tta_views = []
     if use_tta:
-        resized = np.asarray(stages[1]["image"], dtype=np.uint8)
+        resized = np.asarray(
+            next(stage["image"] for stage in stages if stage["name"] == "Resize"), dtype=np.uint8
+        )
         tta_views = [
             {"name": view_name, "image": np.ascontiguousarray(np.flip(resized, axis=axis)) if axis is not None else resized}
             for view_name, axis in zip(view_names, (None, 1, 0))
@@ -433,10 +463,11 @@ def _display_prediction(prediction: dict[str, Any], show_steps: bool = True) -> 
             '<div class="section-heading small-heading">Ảnh trung gian qua từng bước xử lý</div>',
             unsafe_allow_html=True,
         )
-        stage_cols = st.columns(len(prediction["preprocessing_stages"]))
-        for col, stage in zip(stage_cols, prediction["preprocessing_stages"]):
-            col.image(stage["image"], caption=stage["name"], width="stretch")
-            col.caption(stage["caption"])
+        stages = prediction["preprocessing_stages"]
+        for start in range(0, len(stages), 3):
+            for col, stage in zip(st.columns(3), stages[start : start + 3]):
+                col.image(stage["image"], caption=stage["name"], width="stretch")
+                col.caption(stage["caption"])
         if prediction["used_tta"]:
             with st.expander("Các góc nhìn TTA dùng để gộp dự đoán"):
                 tta_cols = st.columns(len(prediction["tta_views"]))
@@ -668,6 +699,7 @@ def _score_chips(summary: dict[str, Any]) -> str:
     """Tạo hai nhãn F1 cho mọi mô hình, dù tên khóa trong JSON khác nhau."""
     # Mô hình 01 chỉ lưu F1 PlantVillage ở khóa "test_macro_f1".
     plantvillage = summary.get("test_plantvillage") or {"macro_f1": summary.get("test_macro_f1")}
+    # 05, 06 dùng "test_outdoor"; 01-04 dùng "test_plantdoc".
     outdoor = summary.get("test_outdoor") or summary.get("test_plantdoc")
 
     chips = ""
@@ -774,7 +806,7 @@ def main() -> None:
 
     st.markdown(
         '<div style="text-align:center;opacity:.65;padding-top:2rem">'
-        '🌱 Plant Disease Recognition · Kết quả chỉ để tham khảo</div>',
+        '🌱 Plant Disease Recognition · kết quả chỉ để tham khảo</div>',
         unsafe_allow_html=True,
     )
 
