@@ -3,10 +3,10 @@
 from __future__ import annotations
 
 import hashlib
+import html
 import json
 import sqlite3
 import sys
-import tempfile
 import time
 from contextlib import closing
 from datetime import datetime
@@ -14,7 +14,6 @@ from io import BytesIO
 from pathlib import Path
 from typing import Any
 
-import cv2
 import numpy as np
 import streamlit as st
 import torch
@@ -34,41 +33,95 @@ from src.preprocessing import resolve_norm_stats
 
 APP_TITLE = "Nhận diện bệnh trên lá cây"
 MAX_IMAGE_BYTES = 10 * 1024 * 1024
-MAX_VIDEO_BYTES = 200 * 1024 * 1024
 HISTORY_DB = ROOT / "results" / "app_history.sqlite3"
 
-# Đường dẫn khớp với các thư mục và checkpoint đang có trong model/outputs.
+# Mô hình đề xuất đứng đầu danh sách nên được chọn mặc định.
+DEFAULT_MODEL = "06 · EfficientNet-B0 (đề xuất)"
 MODEL_OPTIONS: dict[str, dict[str, Any]] = {
-    "VGG-CNN Raw": {
+    "06 · EfficientNet-B0 (đề xuất)": {
+        "architecture": "efficientnet_b0",
+        "norm_mode": "imagenet",
+        "checkpoint": ROOT / "model" / "outputs" / "06_efficientnet-b0-tl-mixed-v3" / "06_efficientnet_b0_tl_mixed_v3.pth",
+        "note": "Transfer learning trên dữ liệu mixed-v3. Được đánh giá tốt nhất, nên dùng khi không chắc.",
+    },
+    "01 · VGG-CNN Raw": {
         "architecture": "vgg_cnn",
         "norm_mode": "imagenet",
         "checkpoint": ROOT / "model" / "outputs" / "01_vgg-cnn-raw" / "model_from_scratch.pth",
+        "note": "Mô hình nền, chỉ học ảnh PlantVillage gốc.",
     },
-    "VGG-CNN Mixed V2": {
+    "02 · VGG-CNN Mixed V2": {
         "architecture": "vgg_cnn",
         "norm_mode": "mixed_v2",
         "checkpoint": ROOT / "model" / "outputs" / "02_vgg-cnn-mixed-v2" / "vgg_cnn_mixed_v2.pth",
+        "note": "Thêm ảnh ngoài thực địa vào dữ liệu train.",
     },
-    "VGG-CNN Mixed V2 Balanced Focal": {
+    "03 · VGG-CNN Focal": {
         "architecture": "vgg_cnn",
         "norm_mode": "mixed_v2",
         "checkpoint": ROOT / "model" / "outputs" / "03_vgg-cnn-mixed-v2-bal-focal" / "vgg_cnn_mixed_v2_bal_focal.pth",
+        "note": "Cân bằng lớp và dùng Focal loss.",
     },
-    "VGG-CNN SE Mixed V2": {
+    "04 · VGG-CNN-SE Mixed V2": {
         "architecture": "vgg_cnn_se",
         "norm_mode": "mixed_v2",
         "checkpoint": ROOT / "model" / "outputs" / "04_vgg-cnn-se-mixed-v2" / "vgg_cnn_se_mixed_v2.pth",
+        "note": "Mạng nhẹ có khối chú ý SE.",
     },
-    "VGG16 TL Mixed V2": {
-        "architecture": "vgg16_bn",
-        "norm_mode": "imagenet",
-        "checkpoint": ROOT / "model" / "outputs" / "05_vgg16-tl-mixed-v2" / "vgg16_tl_mixed_v2.pth",
+    "05 · VGG-CNN-SE Mixed V3": {
+        "architecture": "vgg_cnn_se",
+        "norm_mode": "mixed_v3",
+        "checkpoint": ROOT / "model" / "outputs" / "05_vgg-cnn-se-mixed-v3" / "05_vgg_cnn_se_mixed_v3.pth",
+        "note": "Mạng SE nhẹ, train trên dữ liệu mixed-v3.",
     },
-    "VGG16 TL Mixed V3 TTA": {
-        "architecture": "vgg16_bn",
-        "norm_mode": "imagenet",
-        "checkpoint": ROOT / "model" / "outputs" / "06_vgg16-tl-mixed-v3-tta" / "vgg16_tl_mixed_v3_tta.pth",
-    },
+}
+
+PLANT_NAMES = {"Pepper__bell": "Ớt chuông", "Potato": "Khoai tây", "Tomato": "Cà chua"}
+
+# Thông tin tham khảo cho từng lớp: (tên tiếng Việt, tác nhân, dấu hiệu, việc nên làm)
+LEAF_INFO: dict[str, tuple[str, str, str, str]] = {
+    "Pepper__bell___Bacterial_spot": ("Đốm vi khuẩn", "Vi khuẩn Xanthomonas",
+        "Đốm nhỏ sũng nước, sau chuyển nâu sẫm, có thể có viền vàng; lá nặng dễ rụng.",
+        "Bỏ lá bệnh, tránh tưới lên lá, không làm vườn khi lá ướt, dùng hạt và cây giống sạch."),
+    "Pepper__bell___healthy": ("Khỏe mạnh", "Không phát hiện bệnh",
+        "Lá xanh đều, không có đốm hay biến dạng rõ.", "Tiếp tục tưới ở gốc và kiểm tra lá định kỳ."),
+    "Potato___Early_blight": ("Đốm vòng (cháy sớm)", "Nấm Alternaria",
+        "Đốm nâu có các vòng đồng tâm, thường bắt đầu ở lá già phía dưới.",
+        "Cắt bỏ lá bệnh, bón phân cân đối, luân canh và dọn tàn dư sau vụ."),
+    "Potato___Late_blight": ("Mốc sương (cháy muộn)", "Phytophthora infestans",
+        "Mảng tối sũng nước lan nhanh, khi ẩm có lớp mốc trắng ở mặt dưới lá.",
+        "Cách ly và tiêu hủy phần bệnh sớm, giữ tán thoáng. Bệnh lan rất nhanh nên hỏi cán bộ bảo vệ thực vật."),
+    "Potato___healthy": ("Khỏe mạnh", "Không phát hiện bệnh",
+        "Lá xanh đều, không có vết cháy hay đốm rõ.", "Theo dõi định kỳ, nhất là sau những ngày mưa ẩm."),
+    "Tomato_Bacterial_spot": ("Đốm vi khuẩn", "Vi khuẩn Xanthomonas",
+        "Nhiều đốm nhỏ sẫm màu, hay kèm quầng vàng.",
+        "Bỏ lá bệnh, tránh tưới phun lên lá, khử trùng dụng cụ."),
+    "Tomato_Early_blight": ("Đốm vòng (cháy sớm)", "Nấm Alternaria",
+        "Đốm nâu vòng đồng tâm trên lá già, xung quanh vàng.",
+        "Tỉa lá sát đất, phủ gốc để đất không bắn lên lá, luân canh."),
+    "Tomato_Late_blight": ("Mốc sương (cháy muộn)", "Phytophthora infestans",
+        "Mảng xanh xám đến nâu lan nhanh, mặt dưới có mốc trắng khi ẩm.",
+        "Tiêu hủy phần bệnh, giãn tán, tránh để lá ướt qua đêm và hỏi cán bộ bảo vệ thực vật."),
+    "Tomato_Leaf_Mold": ("Mốc lá", "Nấm Passalora fulva",
+        "Mặt trên có mảng vàng nhạt, mặt dưới có mốc màu ô liu.",
+        "Giảm ẩm, tăng thông gió (nhất là nhà màng), bỏ lá bệnh."),
+    "Tomato_Septoria_leaf_spot": ("Đốm lá Septoria", "Nấm Septoria lycopersici",
+        "Nhiều đốm tròn nhỏ, tâm xám nhạt, viền sẫm, thường từ lá dưới.",
+        "Ngắt lá bệnh, tưới ở gốc, dọn tàn dư và luân canh."),
+    "Tomato_Spider_mites_Two_spotted_spider_mite": ("Nhện đỏ hai chấm", "Tetranychus urticae (nhện hại)",
+        "Lá lấm tấm vàng trắng, có tơ mịn ở mặt dưới.",
+        "Soi mặt dưới lá, phun nước rửa trôi, giữ thiên địch; mật độ cao thì hỏi cán bộ kỹ thuật."),
+    "Tomato__Target_Spot": ("Đốm mắt cua", "Nấm Corynespora cassiicola",
+        "Đốm nâu có vòng như hồng tâm, có thể lan thành mảng.",
+        "Tỉa cho thoáng, bỏ lá bệnh, hạn chế lá ướt lâu."),
+    "Tomato__Tomato_YellowLeaf__Curl_Virus": ("Xoăn vàng lá", "Virus, lây qua bọ phấn trắng",
+        "Lá non nhỏ, cong lên, vàng mép; cây còi cọc.",
+        "Nhổ bỏ cây bệnh, kiểm soát bọ phấn, che lưới và chọn giống kháng."),
+    "Tomato__Tomato_mosaic_virus": ("Khảm lá", "Tomato mosaic virus",
+        "Lá loang lổ xanh đậm nhạt, có thể nhăn hoặc biến dạng.",
+        "Bỏ cây bệnh, rửa tay và khử trùng dụng cụ, dùng giống sạch bệnh."),
+    "Tomato_healthy": ("Khỏe mạnh", "Không phát hiện bệnh",
+        "Lá xanh đều, không có đốm, mốc hay xoăn rõ.", "Duy trì tưới ở gốc và quan sát cây thường xuyên."),
 }
 
 
@@ -201,6 +254,8 @@ def _label_parts(label: str) -> tuple[str, str]:
 
 def _format_label(label: str) -> str:
     plant, condition = _label_parts(label)
+    if label in LEAF_INFO:
+        return f"{PLANT_NAMES[plant]} · {LEAF_INFO[label][0]}"
     plant = " ".join(plant.replace("_", " ").split())
     condition = " ".join(condition.replace("_", " ").split())
     return f"{plant} — {condition}" if condition else plant
@@ -322,7 +377,9 @@ def _display_prediction(prediction: dict[str, Any], show_steps: bool = True) -> 
     label = prediction["predicted_label"]
     confidence = float(prediction["confidence"])
     status, advice = _prediction_status(label)
-    st.markdown('<div class="section-heading">Kết quả chẩn đoán</div>', unsafe_allow_html=True)
+    healthy = _label_parts(label)[1].casefold() == "healthy"
+    tone = "good" if healthy else "alert"
+    st.markdown('<div class="section-heading">Nhận diện</div>', unsafe_allow_html=True)
     image_col, result_col = st.columns([0.9, 1.1], gap="large")
     image_col.image(
         prediction["preprocessing_stages"][0]["image"],
@@ -330,15 +387,14 @@ def _display_prediction(prediction: dict[str, Any], show_steps: bool = True) -> 
         width="stretch",
     )
     result_col.markdown(
-        f'<div class="result-status">{status}</div>'
-        f'<div class="result-disease">{_format_label(label)}</div>',
+        f'<div class="verdict {tone}"><div class="result-status">{"🌿" if healthy else "🍂"} {status}</div>'
+        f'<div class="result-disease">{html.escape(_format_label(label))}</div></div>',
         unsafe_allow_html=True,
     )
     metric_confidence, metric_time = result_col.columns(2)
     metric_confidence.metric("Độ tin cậy", f"{confidence:.2f}%")
     metric_time.metric("Thời gian", f"{prediction['inference_time_ms']:.2f} ms")
-    result_col.markdown("**Thông tin thêm**")
-    result_col.write(advice)
+    result_col.caption(f"Mô hình: {prediction['model_name']}")
 
     if confidence < 60:
         st.warning(
@@ -346,14 +402,31 @@ def _display_prediction(prediction: dict[str, Any], show_steps: bool = True) -> 
             "chiếm phần lớn khung hình."
         )
 
+    st.markdown('<div class="section-heading small-heading">Kết luận</div>', unsafe_allow_html=True)
+    st.markdown(f'<div class="leaf-card {tone}">{advice}</div>', unsafe_allow_html=True)
+    info = LEAF_INFO.get(label)
+    if info:
+        cards = "".join(
+            f'<div class="info-tile shade-{index}"><b>{title}</b><span>{text}</span></div>'
+            for index, (title, text) in enumerate(
+                zip(("🔬 Tác nhân", "🔍 Dấu hiệu nhận biết", "🪴 Việc nên làm"), info[1:]), start=1
+            )
+        )
+        st.markdown(f'<div class="info-grid">{cards}</div>', unsafe_allow_html=True)
+
     st.markdown(
         '<div class="section-heading small-heading">Các khả năng hàng đầu</div>',
         unsafe_allow_html=True,
     )
-    for item in prediction["top_k_predictions"]:
+    bars = ""
+    for rank, item in enumerate(prediction["top_k_predictions"], start=1):
         probability = float(item["probability_pct"])
-        st.write(f"{_format_label(item['label'])} — {probability:.2f}%")
-        st.progress(min(max(probability / 100.0, 0.0), 1.0))
+        bars += (
+            f'<div class="rank-row"><span>{html.escape(_format_label(item["label"]))}</span>'
+            f'<b>{probability:.2f}%</b></div><div class="rank-track">'
+            f'<div class="rank-fill shade-{min(rank, 3)}" style="width:{min(max(probability, 0), 100):.2f}%"></div></div>'
+        )
+    st.markdown(bars, unsafe_allow_html=True)
 
     if show_steps:
         st.markdown(
@@ -373,6 +446,11 @@ def _display_prediction(prediction: dict[str, Any], show_steps: bool = True) -> 
     st.caption(
         "Đây là dự đoán tự động của mô hình; xác suất softmax không thay thế đánh giá chuyên môn."
     )
+
+
+@st.dialog("🌿 Kết quả phân tích lá", width="large")
+def _result_dialog(prediction: dict[str, Any]) -> None:
+    _display_prediction(prediction)
 
 
 def _render_history() -> None:
@@ -405,124 +483,6 @@ def _history_count() -> int:
         return int(connection.execute("SELECT COUNT(*) FROM predictions").fetchone()[0])
 
 
-def _video_frames(
-    video_bytes: bytes,
-    suffix: str,
-    frame_stride: int,
-    max_frames: int,
-):
-    """Đọc video theo khoảng khung hình, tránh giải mã toàn bộ vào RAM."""
-    temp_path: Path | None = None
-    capture: cv2.VideoCapture | None = None
-    try:
-        with tempfile.NamedTemporaryFile(suffix=suffix, delete=False) as temp_file:
-            temp_file.write(video_bytes)
-            temp_path = Path(temp_file.name)
-        capture = cv2.VideoCapture(str(temp_path))
-        if not capture.isOpened():
-            raise ValueError("Không mở được video. Hãy thử tệp MP4 hoặc định dạng video phổ biến khác.")
-
-        fps = float(capture.get(cv2.CAP_PROP_FPS) or 0.0)
-        fps = fps if np.isfinite(fps) and fps > 0 else 25.0
-        frame_number = 0
-        sampled = 0
-        while sampled < max_frames:
-            ok, frame_bgr = capture.read()
-            if not ok:
-                break
-            if frame_number % frame_stride == 0:
-                frame_rgb = cv2.cvtColor(frame_bgr, cv2.COLOR_BGR2RGB)
-                yield frame_number, frame_number / fps, Image.fromarray(frame_rgb)
-                sampled += 1
-            frame_number += 1
-    finally:
-        if capture is not None:
-            capture.release()
-        if temp_path is not None:
-            temp_path.unlink(missing_ok=True)
-
-
-def _analyze_video(
-    video_bytes: bytes,
-    suffix: str,
-    frame_stride: int,
-    max_frames: int,
-    model_label: str,
-    model: torch.nn.Module,
-    class_names: list[str],
-    summary: dict[str, Any],
-    spec: dict[str, Any],
-) -> list[dict[str, Any]]:
-    frames = []
-    progress = st.progress(0, text="Đang lấy mẫu và phân tích khung hình...")
-    for frame_number, timestamp, image in _video_frames(
-        video_bytes, suffix, frame_stride, max_frames
-    ):
-        prediction = _run_prediction(
-            image, model_label, model, class_names, summary, spec
-        )
-        frame_preview = image.copy()
-        frame_preview.thumbnail((960, 960), Image.Resampling.BILINEAR)
-        frames.append(
-            {
-                "frame_number": frame_number,
-                "timestamp": timestamp,
-                "image": frame_preview,
-                "prediction": prediction,
-            }
-        )
-        progress.progress(
-            min(len(frames) / max_frames, 1.0),
-            text=f"Đã phân tích {len(frames)} khung hình...",
-        )
-    progress.empty()
-    return frames
-
-
-def _render_video_results(frames: list[dict[str, Any]], video_name: str) -> None:
-    if not frames:
-        st.warning("Không đọc được khung hình nào từ video.")
-        return
-
-    from collections import Counter
-
-    labels = [frame["prediction"]["predicted_label"] for frame in frames]
-    common_label, common_count = Counter(labels).most_common(1)[0]
-    st.markdown("### Kết quả video")
-    summary_cols = st.columns(3)
-    summary_cols[0].metric("Khung hình đã phân tích", len(frames))
-    summary_cols[1].metric("Nhãn xuất hiện nhiều nhất", _format_label(common_label))
-    summary_cols[2].metric("Tỷ lệ khung hình", f"{common_count / len(frames):.1%}")
-    st.caption(
-        f"Video: {video_name}. Kết quả video được tổng hợp từ các khung hình đã lấy mẫu; "
-        "đây không phải dự đoán cho từng pixel hay từng cây trong khung hình."
-    )
-
-    table_rows = [
-        {
-            "Thời điểm (giây)": round(frame["timestamp"], 2),
-            "Khung hình": frame["frame_number"],
-            "Dự đoán": _format_label(frame["prediction"]["predicted_label"]),
-            "Độ tin cậy (%)": frame["prediction"]["confidence"],
-        }
-        for frame in frames
-    ]
-    st.dataframe(table_rows, hide_index=True, width="stretch")
-
-    selected_index = st.selectbox(
-        "Chọn khung hình để xem kết quả và các bước xử lý",
-        range(len(frames)),
-        format_func=lambda index: (
-            f"{frames[index]['timestamp']:.2f} giây · "
-            f"{_format_label(frames[index]['prediction']['predicted_label'])}"
-        ),
-        key="video_frame_selection",
-    )
-    selected = frames[selected_index]
-    st.image(selected["image"], caption=f"Khung hình tại {selected['timestamp']:.2f} giây", width=500)
-    _display_prediction(selected["prediction"])
-
-
 def _analyze_single_upload(
     uploaded_file,
     model_label: str,
@@ -547,6 +507,7 @@ def _analyze_single_upload(
     content_hash = hashlib.sha256(image_bytes + str(spec["checkpoint"]).encode()).hexdigest()
     result_key = f"single_result_{source}"
     st.image(rgb_image, caption=uploaded_file.name, width=420)
+    open_dialog = False
     if st.button("Phân tích ảnh", type="primary", key=f"analyze_{source}"):
         try:
             with st.spinner("Đang phân tích ảnh..."):
@@ -561,6 +522,7 @@ def _analyze_single_upload(
                 "prediction": prediction,
                 "history_id": history_id,
             }
+            open_dialog = True
         except (ValueError, FileNotFoundError, OSError, RuntimeError, sqlite3.Error) as exc:
             st.error(f"Không thể phân tích ảnh: {exc}")
 
@@ -569,109 +531,121 @@ def _analyze_single_upload(
         st.divider()
         _display_prediction(latest["prediction"])
         st.caption(f"Đã lưu vào lịch sử · lượt #{latest['history_id']}")
+        if st.button("Mở lại cửa sổ kết quả", key=f"reopen_{source}"):
+            open_dialog = True
+        if open_dialog:
+            _result_dialog(latest["prediction"])
 
 
 def _inject_styles() -> None:
+    # Không đặt cứng màu chữ và màu nền: Streamlit tự đổi theo chế độ sáng/tối của hệ thống.
+    # Các màu xanh dùng độ trong suốt nên hợp cả hai nền.
     st.markdown(
         """
         <style>
         :root {
-            --paper: #ffffff;
-            --canvas: #f2faf3;
-            --ink: #26372d;
-            --muted: #6c8072;
             --green: #72aa79;
-            --green-dark: #568f63;
-            --green-light: #e3f4e6;
-            --line: #dcecdf;
-            font-family: Arial, "Segoe UI", sans-serif;
+            --green-dark: #4c8a59;
+            --green-deep: #2f6b42;
+            --tint-1: rgba(114, 170, 121, .09);
+            --tint-2: rgba(114, 170, 121, .17);
+            --tint-3: rgba(114, 170, 121, .28);
+            --line: rgba(114, 170, 121, .34);
+            --amber: rgba(222, 150, 62, .16);
         }
         html, body, [class*="css"], button, input, textarea {
             font-family: Arial, "Segoe UI", sans-serif !important;
         }
         .stApp {
-            background: radial-gradient(ellipse at 88% 3%, #e5f6e8 0, transparent 32%), var(--canvas);
-            color: var(--ink);
+            background-image:
+                radial-gradient(ellipse at 90% 0%, var(--tint-3) 0, transparent 34%),
+                radial-gradient(ellipse at 0% 45%, var(--tint-2) 0, transparent 30%),
+                radial-gradient(ellipse at 80% 100%, var(--tint-2) 0, transparent 35%);
         }
         [data-testid="stHeader"] { background: transparent; }
-        .block-container { max-width: 1120px; padding-top: 1.1rem; padding-bottom: 3rem; }
-        h1, h2, h3, p, label, .stMarkdown, [data-testid="stCaptionContainer"] {
-            color: var(--ink);
-            font-family: Arial, "Segoe UI", sans-serif;
-        }
+        .block-container { max-width: 1120px; padding-top: 3.2rem; padding-bottom: 3rem; }
         .topnav {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            min-height: 3.5rem;
-            padding: .3rem 0 .9rem;
-            border-bottom: 1px solid var(--line);
-            margin-bottom: 1.6rem;
+            display: flex; align-items: center; justify-content: space-between;
+            gap: .6rem; flex-wrap: wrap; min-height: 3.5rem; padding: .3rem 0 .9rem;
+            border-bottom: 2px dashed var(--line); margin-bottom: 1.2rem;
         }
-        .brand { color: var(--ink); font-size: 1.2rem; font-weight: 700; }
+        .brand { font-size: 1.2rem; font-weight: 700; }
         .brand-mark {
-            display: inline-flex;
-            width: 2rem;
-            height: 2rem;
-            align-items: center;
-            justify-content: center;
-            margin-right: .45rem;
-            border-radius: .7rem;
-            background: var(--green-light);
+            display: inline-flex; width: 2.3rem; height: 2.3rem; align-items: center;
+            justify-content: center; margin-right: .55rem; border-radius: 50% 8px 50% 50%;
+            background: linear-gradient(135deg, var(--tint-3), var(--tint-1));
         }
         .top-pill {
-            border: 1px solid #cde6d1;
-            border-radius: 999px;
-            padding: .45rem .8rem;
-            color: #527c59;
-            background: #f8fff8;
-            font-size: .9rem;
+            border: 1px solid var(--line); border-radius: 999px; padding: .45rem .9rem;
+            background: var(--tint-2); font-size: .9rem;
         }
-        .welcome {
-            margin: .7rem 0 .35rem;
-            color: var(--ink);
-            font-size: clamp(1.8rem, 3.4vw, 2.7rem);
-            font-weight: 750;
-            line-height: 1.15;
+        .hero {
+            position: relative; overflow: hidden; padding: 1.6rem 1.7rem; margin-bottom: 1.3rem;
+            border-radius: 1.4rem 1.4rem 1.4rem .3rem;
+            background: linear-gradient(115deg, #24573a 0%, #3f7f50 62%, #72aa79 100%);
         }
-        .intro-copy { max-width: 760px; margin-bottom: 1.4rem; color: var(--muted); font-size: 1.05rem; }
-        .section-heading { margin: 1.2rem 0 .4rem; color: var(--ink); font-size: 1.4rem; font-weight: 700; }
-        .small-heading { margin-top: 1.8rem; font-size: 1.15rem; }
+        .hero::after {
+            content: "🍃  🌿\\A      🍃"; white-space: pre; position: absolute; right: 1.4rem;
+            top: .8rem; font-size: 2.4rem; line-height: 1.3; opacity: .55;
+        }
+        .hero .welcome { color: #fff; font-size: clamp(1.7rem, 3.4vw, 2.5rem); font-weight: 750; line-height: 1.2; }
+        .hero .intro-copy { color: #eaf7ec; max-width: 640px; margin-top: .45rem; font-size: 1.02rem; }
+        .section-heading {
+            margin: 1.2rem 0 .6rem; padding-left: .7rem; border-left: 5px solid var(--green);
+            font-size: 1.35rem; font-weight: 700;
+        }
+        .small-heading { margin-top: 1.6rem; font-size: 1.12rem; }
         [data-testid="stTabs"] [data-baseweb="tab-list"] { gap: .4rem; border-bottom: 1px solid var(--line); }
         [data-testid="stTabs"] [data-baseweb="tab"] {
-            height: 2.8rem;
-            padding: 0 1rem;
-            border-radius: .6rem .6rem 0 0;
-            color: var(--muted);
+            height: 2.8rem; padding: 0 1.1rem; border-radius: 999px 999px 0 0; background: var(--tint-1);
         }
-        [data-testid="stTabs"] [aria-selected="true"] { background: var(--green-light); color: #416c49; }
+        [data-testid="stTabs"] [aria-selected="true"] { background: var(--tint-3); font-weight: 700; }
         [data-testid="stFileUploaderDropzone"] {
-            min-height: 8rem;
-            border: 1px dashed #a8d2ad;
-            border-radius: .9rem;
-            background: #fbfffb;
+            min-height: 8rem; border: 2px dashed var(--green); border-radius: 1.1rem; background: var(--tint-1);
         }
+        [data-testid="stCameraInput"] video, [data-testid="stCameraInput"] img { border-radius: 1.1rem; }
         div.stButton > button {
-            min-height: 2.6rem;
-            border: 0;
-            border-radius: .65rem;
-            background: #6ba878;
-            color: white;
-            font-weight: 650;
+            min-height: 2.7rem; padding: 0 1.3rem; border: 0; border-radius: 999px;
+            background: linear-gradient(135deg, var(--green-dark), var(--green-deep));
+            color: #fff; font-weight: 650;
         }
-        div.stButton > button:hover { border: 0; background: var(--green-dark); color: white; }
+        div.stButton > button p { color: #fff; }
+        div.stButton > button:hover { border: 0; color: #fff; filter: brightness(1.12); }
+        div.stButton > button:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+        .model-note, .tips {
+            border: 1px solid var(--line); border-radius: 1rem; background: var(--tint-1);
+            padding: .85rem 1rem; margin-bottom: .6rem;
+        }
+        .tips { background: linear-gradient(160deg, var(--tint-2), var(--tint-1)); }
+        .tips div { padding: .25rem 0; }
+        .chip { display: inline-block; margin: .5rem .4rem 0 0; padding: .2rem .7rem;
+                border-radius: 999px; background: var(--tint-3); font-size: .85rem; }
         [data-testid="stMetric"] {
-            padding: .7rem .9rem;
-            border: 1px solid var(--line);
-            border-radius: .8rem;
-            background: var(--paper);
+            padding: .7rem .9rem; border: 1px solid var(--line); border-radius: 1rem; background: var(--tint-1);
         }
-        .result-status { color: var(--green-dark); font-size: .82rem; font-weight: 750; letter-spacing: .04em; text-transform: uppercase; }
-        .result-disease { margin: .35rem 0 .9rem; color: var(--ink); font-size: 1.65rem; font-weight: 700; }
-        [data-testid="stExpander"] { margin: .45rem 0; border: 1px solid var(--line); border-radius: .85rem; background: var(--paper); }
-        [data-testid="stProgress"] > div > div { background: var(--green); }
+        .verdict, .leaf-card { border-radius: 1rem; padding: .9rem 1.1rem; margin-bottom: .7rem; }
+        .good { background: var(--tint-2); border: 1px solid var(--line); border-left: 7px solid var(--green); }
+        .alert { background: var(--amber); border: 1px solid rgba(222,150,62,.4); border-left: 7px solid #d9923c; }
+        .result-status { font-size: .95rem; font-weight: 700; }
+        .result-disease { margin-top: .3rem; font-size: 1.6rem; font-weight: 750; line-height: 1.25; }
+        .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: .7rem; }
+        .info-tile { border-radius: 1rem; padding: .85rem 1rem; border: 1px solid var(--line); }
+        .info-tile b { display: block; margin-bottom: .35rem; }
+        .info-tile.shade-1 { background: var(--tint-1); }
+        .info-tile.shade-2 { background: var(--tint-2); }
+        .info-tile.shade-3 { background: var(--tint-3); }
+        .rank-row { display: flex; justify-content: space-between; gap: 1rem; margin-top: .55rem; }
+        .rank-track { height: .7rem; border-radius: 999px; background: var(--tint-2); overflow: hidden; }
+        .rank-fill { height: 100%; border-radius: 999px; }
+        .rank-fill.shade-1 { background: linear-gradient(90deg, var(--green), var(--green-deep)); }
+        .rank-fill.shade-2 { background: var(--green); }
+        .rank-fill.shade-3 { background: #a8d2ad; }
+        [data-testid="stExpander"] { margin: .45rem 0; border: 1px solid var(--line); border-radius: 1rem; background: var(--tint-1); }
         hr { border-color: var(--line); }
-        @media (max-width: 700px) { .block-container { padding: 1rem .8rem 2rem; } }
+        @media (max-width: 700px) {
+            .block-container { padding: 3rem .8rem 2rem; }
+            .hero::after { display: none; }
+        }
         </style>
         """,
         unsafe_allow_html=True,
@@ -679,16 +653,14 @@ def _inject_styles() -> None:
 
 
 def _render_input_tips(source: str) -> None:
-    st.markdown("#### Gợi ý để kết quả tốt hơn")
+    tips = ("Lấy nét rõ trên lá", "Ánh sáng đều, tránh bóng gắt",
+            "Để lá chiếm phần lớn khung hình", "Tránh nhiều lá che khuất nhau")
     st.markdown(
-        "- Lấy nét rõ trên lá\n"
-        "- Dùng ánh sáng đều, tránh bóng gắt\n"
-        "- Để lá chiếm phần lớn khung hình\n"
-        "- Tránh nhiều lá che khuất nhau"
+        '<div class="tips"><b>Gợi ý để kết quả tốt hơn</b>'
+        + "".join(f"<div>{tip}</div>" for tip in tips) + "</div>",
+        unsafe_allow_html=True,
     )
-    if source == "video":
-        st.caption("Video được phân tích bằng cách lấy mẫu một số khung hình.")
-    elif source == "camera":
+    if source == "camera":
         st.caption("Cho phép trình duyệt truy cập camera khi được hỏi.")
 
 
@@ -713,10 +685,10 @@ def main() -> None:
         f'Plant Disease Recognition</div><div class="top-pill">{_history_count()} lượt đã lưu</div></div>',
         unsafe_allow_html=True,
     )
-    st.markdown('<div class="welcome">Nhận diện bệnh trên lá cây</div>', unsafe_allow_html=True)
     st.markdown(
-        '<div class="intro-copy">Tải ảnh, chụp bằng camera hoặc chọn video để xem dự đoán, '
-        'độ tin cậy và ảnh trung gian qua từng bước xử lý.</div>',
+        '<div class="hero"><div class="welcome">Nhận diện bệnh trên lá cây</div>'
+        '<div class="intro-copy">Tải ảnh hoặc chụp bằng camera để biết lá có dấu hiệu gì '
+        'và nên làm gì tiếp theo.</div></div>',
         unsafe_allow_html=True,
     )
     diagnosis_tab, history_tab = st.tabs(["🌱  Chẩn đoán mới", "◷  Lịch sử"])
@@ -730,15 +702,15 @@ def main() -> None:
                 "Mô hình nhận dạng",
                 list(available_models),
                 index=(
-                    list(available_models).index("VGG16 TL Mixed V3 TTA")
-                    if "VGG16 TL Mixed V3 TTA" in available_models
+                    list(available_models).index(DEFAULT_MODEL)
+                    if DEFAULT_MODEL in available_models
                     else 0
                 ),
             )
         with source_col:
             source = st.radio(
                 "Nguồn đầu vào",
-                ["Tải ảnh", "Camera", "Tải video"],
+                ["Tải ảnh", "Camera"],
                 horizontal=True,
             )
 
@@ -747,6 +719,14 @@ def main() -> None:
         except (OSError, ValueError, RuntimeError, KeyError) as exc:
             st.error(f"Không thể nạp mô hình: {exc}")
             st.stop()
+        chips = "".join(
+            f'<span class="chip">{title}: {summary[key]["macro_f1"]:.1%}</span>'
+            for key, title in (("test_plantvillage", "F1 PlantVillage"), ("test_outdoor", "F1 ngoài thực địa"))
+            if key in summary
+        )
+        settings_col.markdown(
+            f'<div class="model-note">{spec["note"]}<br>{chips}</div>', unsafe_allow_html=True
+        )
         st.caption(
             f"Thiết bị: {get_device()} · {len(class_names)} lớp · "
             f"Chuẩn hóa: {summary.get('norm_mode', spec['norm_mode'])}"
@@ -768,7 +748,7 @@ def main() -> None:
                     upload, selected_model, model, class_names, summary, spec, "upload"
                 )
 
-        elif source == "Camera":
+        else:
             camera_col, tips_col = st.columns([1.25, 0.75], gap="large")
             with camera_col:
                 capture = st.camera_input("Chụp ảnh lá cây bằng camera")
@@ -779,72 +759,12 @@ def main() -> None:
                     capture, selected_model, model, class_names, summary, spec, "camera"
                 )
 
-        else:
-            video_col, tips_col = st.columns([1.25, 0.75], gap="large")
-            with video_col:
-                video = st.file_uploader(
-                    "Tải video lá cây",
-                    type=["mp4", "mov", "avi", "mkv", "webm"],
-                    key="video_upload",
-                    help="Dung lượng tối đa 200 MB. Ứng dụng phân tích khung hình được lấy mẫu.",
-                )
-            with tips_col:
-                _render_input_tips("video")
-            if video is not None:
-                video_bytes = video.getvalue()
-                if len(video_bytes) > MAX_VIDEO_BYTES:
-                    st.error("Video vượt quá giới hạn 200 MB.")
-                else:
-                    stride_col, max_col = st.columns(2)
-                    frame_stride = stride_col.slider(
-                        "Lấy một khung hình sau mỗi N khung",
-                        min_value=1,
-                        max_value=30,
-                        value=5,
-                    )
-                    max_frames = max_col.slider(
-                        "Số khung hình phân tích tối đa",
-                        min_value=5,
-                        max_value=60,
-                        value=20,
-                    )
-                    content_hash = hashlib.sha256(
-                        video_bytes
-                        + str(spec["checkpoint"]).encode()
-                        + f"{frame_stride}:{max_frames}".encode()
-                    ).hexdigest()
-                    result_key = "latest_video_result"
-                    if st.button("Phân tích video", type="primary"):
-                        try:
-                            suffix = Path(video.name).suffix.lower() or ".mp4"
-                            frames = _analyze_video(
-                                video_bytes,
-                                suffix,
-                                frame_stride,
-                                max_frames,
-                                selected_model,
-                                model,
-                                class_names,
-                                summary,
-                                spec,
-                            )
-                            st.session_state[result_key] = {
-                                "content_hash": content_hash,
-                                "frames": frames,
-                            }
-                        except (OSError, ValueError, RuntimeError, cv2.error) as exc:
-                            st.error(f"Không thể phân tích video: {exc}")
-                    latest = st.session_state.get(result_key)
-                    if latest and latest["content_hash"] == content_hash:
-                        st.divider()
-                        _render_video_results(latest["frames"], video.name)
-
     with history_tab:
         _render_history()
 
     st.markdown(
-        '<div style="text-align:center;color:#839087;padding-top:2rem">'
-        'Plant Disease Recognition</div>',
+        '<div style="text-align:center;opacity:.65;padding-top:2rem">'
+        '🌱 Plant Disease Recognition · kết quả chỉ để tham khảo</div>',
         unsafe_allow_html=True,
     )
 

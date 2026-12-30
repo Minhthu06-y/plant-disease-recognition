@@ -1,2 +1,9 @@
 [server]
 maxUploadSize = 10
+
+# Chỉ đổi màu nhấn; sáng/tối vẫn theo hệ thống.
+[theme.light]
+primaryColor = "#4c8a59"
+
+[theme.dark]
+primaryColor = "#72aa79"
