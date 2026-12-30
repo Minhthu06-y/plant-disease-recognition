@@ -10,9 +10,6 @@ import numpy as np
 import torch
 from sklearn.metrics import accuracy_score, classification_report, precision_recall_fscore_support
 
-from src.models import count_parameters
-from src.train import load_checkpoint
-
 REPORT_PREFIX = "=== MODEL: "
 REPORT_SUFFIX = " ==="
 HISTORY_FIELDS = ["model_name", "epoch", "train_loss", "val_loss", "train_accuracy", "val_accuracy"]

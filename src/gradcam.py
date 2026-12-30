@@ -16,7 +16,6 @@ import torch.nn as nn
 import torch.nn.functional as F
 from torch.utils.data import DataLoader
 
-from src.checkpoint import load_model_from_checkpoint
 from src.config import get_device
 from src.dataset import PlantVillageDataset
 from src.preprocessing import load_rgb_image
