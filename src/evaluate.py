@@ -15,6 +15,36 @@ REPORT_SUFFIX = " ==="
 HISTORY_FIELDS = ["model_name", "epoch", "train_loss", "val_loss", "train_accuracy", "val_accuracy"]
 
 
+def load_checkpoint(path, model, device):
+    """Nạp trọng số vào model, trả về dict checkpoint (kèm class_names nếu có).
+
+    Hỗ trợ file chỉ chứa state_dict, hoặc dict có khóa model_state_dict / state_dict.
+    """
+    path = Path(path)
+    if not path.is_file():
+        raise FileNotFoundError(f"Không tìm thấy checkpoint: {path}")
+
+    loaded = torch.load(path, map_location="cpu", weights_only=True)
+    checkpoint = {}
+    state_dict = loaded
+    for key in ("model_state_dict", "state_dict"):
+        if key in loaded:
+            checkpoint, state_dict = loaded, loaded[key]
+            break
+
+    model.load_state_dict(state_dict)
+    model.to(device)
+    return checkpoint
+
+
+def count_parameters(model):
+    """Đếm tổng số tham số và số tham số được huấn luyện."""
+    return {
+        "total": sum(p.numel() for p in model.parameters()),
+        "trainable": sum(p.numel() for p in model.parameters() if p.requires_grad),
+    }
+
+
 def collect_predictions(model, test_loader, device, amp_enabled):
     """Chạy toàn bộ test_loader, trả về (y_true, y_pred)."""
     if len(test_loader) == 0:

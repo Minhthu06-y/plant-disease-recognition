@@ -1,0 +1,44 @@
+{
+  "checkpoint": "d:\\Ki_5\\XLAS\\plant-disease-recognition\\model\\outputs\\06_efficientnet-b0-tl-mixed-v3\\06_efficientnet_b0_tl_mixed_v3.pth",
+  "data_zip": "d:\\Ki_5\\XLAS\\plant-disease-recognition\\data\\data_splits_mixed_v3.zip",
+  "zip_extracted_file_count_verified": 24322,
+  "target_layer": "features.8",
+  "preprocessing": {
+    "size": [
+      224,
+      224
+    ],
+    "norm_mode": "imagenet"
+  },
+  "metrics": [
+    {
+      "split": "test_plantvillage",
+      "samples": 3094,
+      "errors": 22,
+      "accuracy": 0.9928894634776988,
+      "macro_f1": 0.9927610775284491,
+      "TTA": false
+    },
+    {
+      "split": "test_outdoor",
+      "samples": 462,
+      "errors": 180,
+      "accuracy": 0.6103896103896104,
+      "macro_f1": 0.6032251152113086,
+      "TTA": true
+    }
+  ],
+  "outdoor_source_metrics": [
+    {
+      "source": "PlantDoc",
+      "samples": 118,
+      "accuracy": 0.6101694915254238
+    },
+    {
+      "source": "PlantWild",
+      "samples": 344,
+      "accuracy": 0.6104651162790697
+    }
+  ],
+  "interpretation_limit": "Kết quả quan sát không tự chứng minh nguyên nhân nhân quả."
+}
