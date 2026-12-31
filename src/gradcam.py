@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import re
 import warnings
 from pathlib import Path
@@ -15,14 +16,66 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 from torch.utils.data import DataLoader
+from torchvision.models import efficientnet_b0
 
 from src.config import get_device
 from src.dataset import PlantVillageDataset
 from src.preprocessing import load_rgb_image
 
 
+def build_efficientnet_b0(num_classes: int) -> nn.Module:
+    """Rebuild EfficientNet-B0 with the custom head used by the training checkpoint."""
+    model = efficientnet_b0(weights=None)
+    in_features = model.classifier[1].in_features
+    # Vị trí 0, 1, 4, 5 không có trọng số; chỉ số 2, 3, 6 phải khớp checkpoint.
+    model.classifier = nn.Sequential(
+        nn.Dropout(0.4),
+        nn.Dropout(0.0),
+        nn.Linear(in_features, 256, bias=False),
+        nn.BatchNorm1d(256),
+        nn.ReLU(inplace=True),
+        nn.Dropout(0.3),
+        nn.Linear(256, num_classes),
+    )
+    return model
+
+
+def load_model_from_checkpoint(
+    checkpoint_path: str | Path, device: torch.device
+) -> tuple[nn.Module, list[str], dict[str, Any]]:
+    """Load an EfficientNet-B0 state_dict and the ``results_summary.json`` next to it."""
+    checkpoint_path = Path(checkpoint_path)
+    summary_path = checkpoint_path.parent / "results_summary.json"
+    summary = json.loads(summary_path.read_text(encoding="utf-8"))
+    if not str(summary.get("model_name", "")).lower().startswith("efficientnet-b0"):
+        raise ValueError(f"Chỉ hỗ trợ EfficientNet-B0, nhận: {summary.get('model_name')}")
+    class_names = list(summary["class_names"])
+
+    state_dict = torch.load(checkpoint_path, map_location="cpu", weights_only=True)
+    model = build_efficientnet_b0(len(class_names))
+    model.load_state_dict(state_dict)
+    model.to(device).eval()
+
+    checkpoint = {
+        "config": {
+            "model_name": summary["model_name"],
+            "norm_mode": summary.get("norm_mode", "imagenet"),
+            "input_size": summary.get("input_size", (224, 224)),
+        },
+        # Khớp với transform đánh giá: chỉ resize + chuẩn hóa.
+        "preprocess_kwargs": {"normalize": True},
+    }
+    return model, class_names, checkpoint
+
+
 def select_target_layer(model: nn.Module) -> nn.Module:
-    """Return the last convolution layer, which retains the most class-specific spatial detail."""
+    """Return the last spatial feature layer used for Grad-CAM.
+
+    EfficientNet uses the whole last ``features`` block (after BatchNorm and SiLU);
+    other models use their last convolution layer.
+    """
+    if type(model).__name__ == "EfficientNet":
+        return model.features[-1]
     conv_layers = [module for module in model.modules() if isinstance(module, nn.Conv2d)]
     if not conv_layers:
         raise ValueError("Model không có nn.Conv2d để tạo Grad-CAM.")
@@ -325,9 +378,7 @@ def run_gradcam_from_checkpoint(
     if not checkpoint_file.is_absolute():
         checkpoint_file = repo_root / checkpoint_file
     device = get_device()
-    model, class_names, checkpoint = load_model_from_checkpoint(
-        checkpoint_file, device=device, fallback_model_name="simple_cnn"
-    )
+    model, class_names, checkpoint = load_model_from_checkpoint(checkpoint_file, device=device)
 
     class_to_idx = {name: index for index, name in enumerate(class_names)}
     dataset = PlantVillageDataset(
