@@ -349,14 +349,12 @@ def _checkpoint_preprocessing(checkpoint: dict[str, Any]) -> dict[str, Any]:
         preprocessing = {}
 
     preprocessing = dict(preprocessing)
-    model_name = config.get("model_name", "simple_cnn")
-    default_norm_mode = "imagenet" if model_name == "resnet18_improved" else "train"
     preprocessing.setdefault("size", tuple(config.get("input_size", (224, 224))))
     preprocessing.setdefault("interpolation", "bilinear")
     preprocessing.setdefault("denoise", None)
     preprocessing.setdefault("enhance", None)
     preprocessing.setdefault("normalize", True)
-    preprocessing.setdefault("norm_mode", config.get("norm_mode", default_norm_mode))
+    preprocessing.setdefault("norm_mode", config.get("norm_mode", "imagenet"))
     preprocessing.setdefault("mean", config.get("norm_mean"))
     preprocessing.setdefault("std", config.get("norm_std"))
     return preprocessing
