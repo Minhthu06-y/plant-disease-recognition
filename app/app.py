@@ -29,6 +29,7 @@ if str(APP_DIR) not in sys.path:
 
 from model_architectures import build_demo_model
 from src.config import get_device
+from src.gradcam import compute_gradcam
 from src.preprocessing import resolve_norm_stats
 
 
@@ -390,7 +391,27 @@ def _run_prediction(
             for view_name, axis in zip(view_names, (None, 1, 0))
         ]
 
+    # Grad-CAM tính trên ảnh chuẩn (không lật), theo lớp mà app dự đoán.
+    architecture = spec["architecture"]
+    if architecture == "efficientnet_b0":
+        target = model.features[-1]
+    elif architecture == "vgg_cnn_se":
+        target = model.cnn_block_5[6]
+    else:
+        target = model.cnn_block_4[0]
+
+    cam, _, _ = compute_gradcam(
+        model, tensor, target_layer=target, class_index=int(top_indices[0])
+    )
+    base = np.asarray(
+        next(s["image"] for s in stages if s["name"] == "Resize"), dtype=np.uint8
+    )
+    heatmap = cv2.applyColorMap((cam * 255).astype(np.uint8), cv2.COLORMAP_JET)
+    heatmap = cv2.cvtColor(heatmap, cv2.COLOR_BGR2RGB)
+    overlay = cv2.addWeighted(base, 0.58, heatmap, 0.42, 0)
+
     return {
+        "gradcam": overlay,
         "predicted_label": top_predictions[0]["label"],
         "confidence": top_predictions[0]["probability_pct"],
         "top_k_predictions": top_predictions,
@@ -473,6 +494,13 @@ def _display_prediction(prediction: dict[str, Any], show_steps: bool = True) -> 
                 tta_cols = st.columns(len(prediction["tta_views"]))
                 for col, view in zip(tta_cols, prediction["tta_views"]):
                     col.image(view["image"], caption=view["name"], width="stretch")
+
+    st.markdown(
+        '<div class="section-heading small-heading">Vùng mô hình chú ý (Grad-CAM)</div>',
+        unsafe_allow_html=True,
+    )
+    st.image(prediction["gradcam"], width=420)
+    st.caption("Màu đỏ là vùng ảnh hưởng nhiều đến kết quả, không phải ranh giới vết bệnh.")
 
     st.caption(
         "Đây là dự đoán tự động của mô hình; xác suất softmax không thay thế đánh giá chuyên môn."
@@ -806,7 +834,7 @@ def main() -> None:
 
     st.markdown(
         '<div style="text-align:center;opacity:.65;padding-top:2rem">'
-        '🌱 Plant Disease Recognition · kết quả chỉ để tham khảo</div>',
+        '🌱 Plant Disease Recognition · Kết quả chỉ để tham khảo</div>',
         unsafe_allow_html=True,
     )
 
