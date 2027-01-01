@@ -1,0 +1,14 @@
+{
+  "run_id": "06_efficientnet-b0-tl-mixed-v3",
+  "epochs_recorded": 17,
+  "checkpoint_selection_metric": "Val Balanced F1",
+  "best_val_balanced_f1_epoch": 11,
+  "best_val_balanced_f1": 0.825006304071312,
+  "final_train_accuracy": 0.9814306256947694,
+  "final_val_accuracy": 0.9550717212937095,
+  "final_accuracy_gap_percentage_points": 2.6358904401059813,
+  "final_train_loss": 0.41315609006970017,
+  "final_val_loss": 0.4761845409870148,
+  "final_loss_gap_val_minus_train": 0.06302845091731463,
+  "final_val_balanced_f1": 0.8216089378984976
+}
