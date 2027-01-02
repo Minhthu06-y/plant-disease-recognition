@@ -22,9 +22,9 @@
     {
       "split": "test_outdoor",
       "samples": 462,
-      "errors": 183,
-      "accuracy": 0.6038961038961039,
-      "macro_f1": 0.6013385831341538,
+      "errors": 182,
+      "accuracy": 0.6060606060606061,
+      "macro_f1": 0.603631522342607,
       "TTA": false
     }
   ],
@@ -32,7 +32,7 @@
     {
       "source": "PlantDoc",
       "samples": 118,
-      "accuracy": 0.6101694915254238
+      "accuracy": 0.6186440677966102
     },
     {
       "source": "PlantWild",
