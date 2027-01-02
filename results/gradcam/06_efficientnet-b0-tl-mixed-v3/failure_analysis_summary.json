@@ -22,10 +22,10 @@
     {
       "split": "test_outdoor",
       "samples": 462,
-      "errors": 180,
-      "accuracy": 0.6103896103896104,
-      "macro_f1": 0.6032251152113086,
-      "TTA": true
+      "errors": 183,
+      "accuracy": 0.6038961038961039,
+      "macro_f1": 0.6013385831341538,
+      "TTA": false
     }
   ],
   "outdoor_source_metrics": [
@@ -37,7 +37,7 @@
     {
       "source": "PlantWild",
       "samples": 344,
-      "accuracy": 0.6104651162790697
+      "accuracy": 0.6017441860465116
     }
   ],
   "interpretation_limit": "Kết quả quan sát không tự chứng minh nguyên nhân nhân quả."

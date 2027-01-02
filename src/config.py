@@ -8,7 +8,15 @@ from pathlib import Path
 import numpy as np
 import torch
 
-VALID_MODEL_NAMES = ("simple_cnn", "resnet18_improved")
+MODEL_NORM_MODES = {
+    "vgg_cnn_raw": "imagenet",
+    "vgg_cnn_mixed_v2": "mixed_v2",
+    "vgg_cnn_mixed_v2_bal_focal": "mixed_v2",
+    "vgg_cnn_se_mixed_v2": "mixed_v2",
+    "vgg_cnn_se_mixed_v3": "mixed_v3",
+    "efficientnet_b0_tl_mixed_v3": "imagenet",
+}
+VALID_MODEL_NAMES = tuple(MODEL_NORM_MODES)
 
 
 def validate_model_name(model_name):
@@ -31,7 +39,7 @@ class TrainingConfig:
     resnet18_improved -> "imagenet", simple_cnn -> "train".
     """
 
-    model_name: str = "resnet18_improved"
+    model_name: str = "efficientnet_b0_tl_mixed_v3"
     batch_size: int = 32
     num_workers: int = 0
     seed: int = 42
@@ -48,7 +56,8 @@ class TrainingConfig:
         validate_model_name(self.model_name)
         validate_num_classes(self.num_classes)
         if self.norm_mode is None:
-            self.norm_mode = "imagenet" if self.model_name == "resnet18_improved" else "train"
+            self.norm_mode = MODEL_NORM_MODES[self.model_name]
+
         if self.run_id is not None and not re.fullmatch(r"[A-Za-z0-9_.-]+", self.run_id):
             raise ValueError("run_id chỉ được chứa chữ, số, dấu chấm, gạch ngang hoặc gạch dưới.")
         if self.batch_size < 1:
@@ -60,8 +69,8 @@ class TrainingConfig:
     def experiment_id(self):
         if self.run_id:
             return self.run_id
-        cw_tag = "cw1" if self.model_name == "resnet18_improved" else "cw0"
-        return f"{self.model_name}_{cw_tag}_seed{self.seed}"
+        cw_tag = "cw1" if self.model_name == "efficientnet_b0_tl_mixed_v3" else "cw0"
+        return f"{self.model_name}_seed{self.seed}"     
 
     @property
     def output_root_path(self):
