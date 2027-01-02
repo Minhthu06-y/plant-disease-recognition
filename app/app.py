@@ -18,7 +18,7 @@ import cv2
 import numpy as np
 import streamlit as st
 import torch
-from PIL import Image, UnidentifiedImageError
+from PIL import Image, ImageOps, UnidentifiedImageError
 
 ROOT = Path(__file__).resolve().parents[1]
 APP_DIR = Path(__file__).resolve().parent
@@ -517,7 +517,7 @@ def _render_history() -> None:
     st.markdown('<div class="section-heading">Lịch sử chẩn đoán</div>', unsafe_allow_html=True)
     st.write("Xem lại ảnh, kết quả và các khả năng mô hình đã nhận diện trước đó.")
     if not history:
-        st.info("Chưa có lần nhận dạng nào. Tải ảnh lá lên hoặc chụp bằng camera để bắt đầu.")
+        st.info("Chưa có lần nhận dạng nào. Tải ảnh lá lên để bắt đầu.")
         return
     for row in history:
         with st.expander(
@@ -525,7 +525,9 @@ def _render_history() -> None:
             f"{row['created_at']} · {row['image_name']}"
         ):
             image_col, details_col = st.columns([0.8, 1.2], gap="large")
-            image_col.image(bytes(row["image_blob"]), width="stretch")
+            image_col.image(
+                ImageOps.exif_transpose(Image.open(BytesIO(row["image_blob"]))), width="stretch"
+            )
             details_col.markdown(f"**{_prediction_status(row['predicted_label'])[0]}**")
             details_col.subheader(_format_label(row["predicted_label"]))
             details_col.write(f"Mô hình: {row['checkpoint_name']}")
@@ -558,7 +560,7 @@ def _analyze_single_upload(
     try:
         with Image.open(BytesIO(image_bytes)) as image:
             image.load()
-            rgb_image = image.convert("RGB")
+            rgb_image = ImageOps.exif_transpose(image).convert("RGB")
     except (UnidentifiedImageError, OSError, ValueError):
         st.error("Không đọc được ảnh này. Hãy chọn một tệp JPG, PNG hoặc WEBP hợp lệ.")
         return
@@ -660,7 +662,6 @@ def _inject_styles() -> None:
         [data-testid="stFileUploaderDropzone"] {
             min-height: 8rem; border: 2px dashed var(--green); border-radius: 1.1rem; background: var(--tint-1);
         }
-        [data-testid="stCameraInput"] video, [data-testid="stCameraInput"] img { border-radius: 1.1rem; }
         div.stButton > button {
             min-height: 2.7rem; padding: 0 1.3rem; border: 0; border-radius: 999px;
             background: linear-gradient(135deg, var(--green-dark), var(--green-deep));
@@ -709,7 +710,7 @@ def _inject_styles() -> None:
     )
 
 
-def _render_input_tips(source: str) -> None:
+def _render_input_tips() -> None:
     tips = ("• Lấy nét rõ trên lá",
             "• Ánh sáng đều, tránh bóng gắt",
             "• Để lá chiếm phần lớn khung hình",
@@ -719,8 +720,6 @@ def _render_input_tips(source: str) -> None:
         + "".join(f"<div>{tip}</div>" for tip in tips) + "</div>",
         unsafe_allow_html=True,
     )
-    if source == "camera":
-        st.caption("Cho phép trình duyệt truy cập camera khi được hỏi.")
 
 
 def _score_chips(summary: dict[str, Any]) -> str:
@@ -761,7 +760,7 @@ def main() -> None:
     )
     st.markdown(
         '<div class="hero"><div class="welcome">Nhận diện bệnh trên lá cây</div>'
-        '<div class="intro-copy">Tải ảnh hoặc chụp bằng camera để biết lá có dấu hiệu gì '
+        '<div class="intro-copy">Tải ảnh để biết lá có dấu hiệu gì '
         'và nên làm gì tiếp theo.</div></div>',
         unsafe_allow_html=True,
     )
@@ -769,8 +768,8 @@ def main() -> None:
 
     with diagnosis_tab:
         st.markdown('<div class="section-heading">Tải nội dung để bắt đầu</div>', unsafe_allow_html=True)
-        st.write("Chọn mô hình và nguồn đầu vào cần phân tích.")
-        settings_col, source_col = st.columns([1, 1.3], gap="large")
+        st.write("Chọn mô hình và tải ảnh cần phân tích.")
+        settings_col, _ = st.columns([1, 1.3], gap="large")
         with settings_col:
             selected_model = st.selectbox(
                 "Mô hình nhận dạng",
@@ -780,12 +779,6 @@ def main() -> None:
                     if DEFAULT_MODEL in available_models
                     else 0
                 ),
-            )
-        with source_col:
-            source = st.radio(
-                "Nguồn đầu vào",
-                ["Tải ảnh", "Camera"],
-                horizontal=True,
             )
 
         try:
@@ -802,32 +795,20 @@ def main() -> None:
             f"Chuẩn hóa: {summary.get('norm_mode', spec['norm_mode'])}"
         )
 
-        if source == "Tải ảnh":
-            upload_col, tips_col = st.columns([1.25, 0.75], gap="large")
-            with upload_col:
-                upload = st.file_uploader(
-                    "Tải ảnh lá cây",
-                    type=["jpg", "jpeg", "png", "webp"],
-                    key="image_upload",
-                    help="Dung lượng tối đa 10 MB.",
-                )
-            with tips_col:
-                _render_input_tips("image")
-            if upload is not None:
-                _analyze_single_upload(
-                    upload, selected_model, model, class_names, summary, spec, "upload"
-                )
-
-        else:
-            camera_col, tips_col = st.columns([1.25, 0.75], gap="large")
-            with camera_col:
-                capture = st.camera_input("Chụp ảnh lá cây bằng camera")
-            with tips_col:
-                _render_input_tips("camera")
-            if capture is not None:
-                _analyze_single_upload(
-                    capture, selected_model, model, class_names, summary, spec, "camera"
-                )
+        upload_col, tips_col = st.columns([1.25, 0.75], gap="large")
+        with upload_col:
+            upload = st.file_uploader(
+                "Tải ảnh lá cây",
+                type=["jpg", "jpeg", "png", "webp"],
+                key="image_upload",
+                help="Dung lượng tối đa 10 MB.",
+            )
+        with tips_col:
+            _render_input_tips()
+        if upload is not None:
+            _analyze_single_upload(
+                upload, selected_model, model, class_names, summary, spec, "upload"
+            )
 
     with history_tab:
         _render_history()
