@@ -188,7 +188,7 @@ Thứ tự cố định trong `preprocess_image()`:
   train_loader = DataLoader(train_ds, batch_size=64, sampler=train_sampler, shuffle=False, num_workers=2)
   ```
 - **Lưu ý chọn Best Checkpoint:** Nên tách `val/` theo tiền tố `("plantdoc__", "plantwild__")` và lưu theo `0.5 * Val_PV_MacroF1 + 0.5 * Val_Outdoor_MacroF1` để tránh 88% ảnh PV lấn át ảnh thực địa.
-- **Báo cáo đối chứng 1-1 (`Mixed v2` vs `Mixed v3` + `Test Outdoor 462`):** xem `report/MIXED_V3_EVALUATION.md`.
+- **Báo cáo đối chứng & kết quả (`Mixed v2` vs `Mixed v3` + `Test Outdoor 462`):** xem `model/so-sanh.md` và `report/ROBUSTNESS_2_5_EVALUATION.md`.
 
 *(Thử nghiệm tách nền `GrabCut`/`rembg` và `BG-Rand` đã được lược bỏ khỏi `src/preprocessing.py` do dễ cắt nhầm vết bệnh vàng/nâu hoại tử; giải pháp chính thức là trộn đa miền `data_splits_mixed_v3.zip` — xem `model/so-sanh.md` và `report/ROBUSTNESS_2_5_EVALUATION.md`.)*
 
