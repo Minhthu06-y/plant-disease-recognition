@@ -1,6 +1,6 @@
 # Tài liệu Bàn giao Data Processing Pipeline — Plant Disease Recognition
 
-> **Phạm vi bàn giao (Thành viên 1):** Cung cấp dữ liệu sạch đã chia tập (`data/splits/`), module tiền xử lý (`src/preprocessing.py`), augmentation (`src/augmentation.py`), Dataset/DataLoader (`src/dataset.py`) và thống kê chuẩn hóa (`results/metrics/eda/train_rgb_stats.csv`) để các thành viên khác dùng trực tiếp cho huấn luyện mô hình (Classical ML, CNN, ResNet) và đánh giá.
+> **Phạm vi bàn giao (Thành viên 1):** Cung cấp dữ liệu sạch đã chia tập (`data/splits/`), module tiền xử lý (`src/preprocessing.py`), augmentation (`src/augmentation.py`), Dataset/DataLoader (`src/dataset.py`) và thống kê chuẩn hóa (`results/metrics/eda/train_rgb_stats.csv`) để các thành viên khác dùng trực tiếp cho huấn luyện mô hình (Classical ML, VGG-CNN, VGG-CNN-SE, EfficientNet-B0 TL) và đánh giá.
 
 ---
 
@@ -37,8 +37,6 @@ plant-disease-recognition/
 │       └── robustness/                       # Kết quả Robustness (5 nhóm) & External Testing
 └── src/
     ├── split_dataset.py              # Script làm sạch & chia stratified (đã khóa chuẩn)
-    ├── prepare_external_dataset.py   # Script lọc & chuẩn hóa tập ngoài miền PlantDoc
-    ├── prepare_processed_v2.py       # Script xuất data_splits_processed_v2.zip (Bilateral + Unsharp + INTER_AREA)
     ├── prepare_mixed_v2.py           # Script xuất data_splits_mixed_v2.zip (PV + PlantDoc, chuẩn processed_v2)
     ├── prepare_mixed_v3.py           # Script xuất data_splits_mixed_v3.zip (PV + PlantDoc + PlantWild sạch 3 lớp)
     ├── preprocessing.py              # Resize, Normalize, Gaussian/Median, HE/CLAHE, processed_v2, torchvision transforms & mixed domain sampler
@@ -123,12 +121,12 @@ MIXED_V2_STD      = (0.1937, 0.1725, 0.2078)
 MIXED_V3_MEAN     = (0.4554, 0.4807, 0.3972) # Dùng với data_splits_mixed_v3.zip (norm_mode="mixed_v3")
 MIXED_V3_STD      = (0.1984, 0.1793, 0.2115)
 
-IMAGENET_MEAN     = (0.485, 0.456, 0.406)    # Dùng cho Transfer Learning (VGG16-BN / ResNet / ConvNeXt / EfficientNet)
+IMAGENET_MEAN     = (0.485, 0.456, 0.406)    # Dùng cho Transfer Learning (EfficientNet-B0 TL)
 IMAGENET_STD      = (0.229, 0.224, 0.225)
 ```
 
 > - Mặc định **`norm_mode="train"`** dùng `TRAIN_RGB_MEAN / TRAIN_RGB_STD` (phù hợp **Custom CNN** train từ đầu).
-> - Khi dùng mô hình pretrained ImageNet (**ResNet18**, MobileNet...), chỉ cần truyền **`norm_mode="imagenet"`** vào `create_dataloaders(..., norm_mode="imagenet")` hoặc `PlantVillageDataset(..., norm_mode="imagenet")` — không cần nhập tay 6 con số `mean`/`std`.
+> - Khi dùng mô hình pretrained ImageNet (**EfficientNet-B0 TL**), chỉ cần truyền **`norm_mode="imagenet"`** vào `create_dataloaders(..., norm_mode="imagenet")` hoặc `PlantVillageDataset(..., norm_mode="imagenet")` — không cần nhập tay 6 con số `mean`/`std`.
 
 ---
 
@@ -148,7 +146,7 @@ Thứ tự cố định trong `preprocess_image()`:
 4. **Resize:** `resize_image(size=(224, 224), interpolation="bilinear")` (hỗ trợ `nearest`, `bilinear`, `bicubic`, `area`, `lanczos`; tự bỏ qua nếu ảnh đã đúng kích thước mục tiêu).
 5. **Normalize:** `normalize_image(norm_mode="train" | "imagenet" | "processed_v2" | "mixed_v2" | "mixed_v3")` → `(x / 255.0 - mean) / std` dạng `float32`.
 
-### Pipeline tối ưu `processed_v2` (`src/preprocessing.py` & `src/prepare_processed_v2.py`)
+### Pipeline tối ưu `processed_v2` (`src/preprocessing.py`, `src/prepare_mixed_v2.py` & `src/prepare_mixed_v3.py`)
 
 - **Xử lý ảnh đầu vào (`preprocess_image_v2`):** `RGB uint8` → `apply_bilateral_filter(d=5, sigma_color=15.0, sigma_space=15.0)` → `apply_unsharp_mask(sigma=1.0, amount=0.35)` → `resize_image(size=(224, 224), interpolation="area")` → JPEG (`quality=98, subsampling=0`).
 - **Tạo transform cho notebook dùng `ImageFolder` (`build_torchvision_transforms`):**
@@ -175,7 +173,7 @@ Thứ tự cố định trong `preprocess_image()`:
   from torchvision.datasets import ImageFolder
   from src.preprocessing import build_torchvision_transforms, build_mixed_domain_sampler
 
-  # 1) Pretrained (VGG16-BN / ConvNeXt / EfficientNet): norm_mode="imagenet"
+  # 1) Pretrained (EfficientNet-B0 TL): norm_mode="imagenet"
   #    Train từ đầu: norm_mode="mixed_v3" (hoặc "mixed_v2" nếu chạy bộ mixed_v2)
   train_tf, eval_tf, norm_mean, norm_std = build_torchvision_transforms(
       image_size=(224, 224),
@@ -192,7 +190,7 @@ Thứ tự cố định trong `preprocess_image()`:
 - **Lưu ý chọn Best Checkpoint:** Nên tách `val/` theo tiền tố `("plantdoc__", "plantwild__")` và lưu theo `0.5 * Val_PV_MacroF1 + 0.5 * Val_Outdoor_MacroF1` để tránh 88% ảnh PV lấn át ảnh thực địa.
 - **Báo cáo đối chứng 1-1 (`Mixed v2` vs `Mixed v3` + `Test Outdoor 462`):** xem `report/MIXED_V3_EVALUATION.md`.
 
-*(Thử nghiệm tách nền `GrabCut`/`rembg` và `BG-Rand` đã được lược bỏ khỏi `src/preprocessing.py` do dễ cắt nhầm vết bệnh vàng/nâu hoại tử; số liệu đối chứng lưu tại `report/PREPROCESSING_V2_AND_PLANTDOC_EVALUATION.md`, còn giải pháp chính thức là trộn đa miền `data_splits_mixed_v3.zip` — xem `report/MIXED_V3_EVALUATION.md`.)*
+*(Thử nghiệm tách nền `GrabCut`/`rembg` và `BG-Rand` đã được lược bỏ khỏi `src/preprocessing.py` do dễ cắt nhầm vết bệnh vàng/nâu hoại tử; giải pháp chính thức là trộn đa miền `data_splits_mixed_v3.zip` — xem `model/so-sanh.md` và `report/ROBUSTNESS_2_5_EVALUATION.md`.)*
 
 ---
 
@@ -231,8 +229,8 @@ datasets, loaders = create_dataloaders(
         "enhance": None,         # Hoặc "clahe" / "he"
         "normalize": True,
     },
-    channel_first=True,          # NCHW: (B, 3, 224, 224) cho PyTorch CNN/ResNet
-    norm_mode="train",           # "train" cho Custom CNN; "imagenet" cho ResNet18 pretrained
+    channel_first=True,          # NCHW: (B, 3, 224, 224) cho PyTorch CNN / EfficientNet-B0
+    norm_mode="train",           # "train" cho Custom CNN; "imagenet" cho EfficientNet-B0 TL pretrained
     seed=42,
     num_workers=2,               # Hỗ trợ 0 hoặc >= 1
     pin_memory=True,             # Bật khi train trên GPU CUDA
@@ -257,7 +255,7 @@ train_ds = PlantVillageDataset(
     root=".",
     augmenter=TrainAugmenter(seed=42, target_size=(224, 224)),
     channel_first=True,
-    norm_mode="train",           # "train" cho Custom CNN; "imagenet" cho ResNet18 pretrained
+    norm_mode="train",           # "train" cho Custom CNN; "imagenet" cho EfficientNet-B0 TL pretrained
 )
 val_ds = PlantVillageDataset(
     split="val", root=".", class_to_idx=train_ds.class_to_idx, channel_first=True, norm_mode="train"
@@ -347,10 +345,10 @@ pip install torch torchvision
 
 ## 11. Những lưu ý quan trọng khi sử dụng Pipeline
 
-1. **Không sửa `data/splits/` hoặc bỏ `seed=42`:** Toàn bộ thí nghiệm (Baseline, CNN, ResNet, Improvement) cần dùng chung `train.csv`, `val.csv`, `test.csv` để so sánh công bằng.
+1. **Không sửa `data/splits/` hoặc bỏ `seed=42`:** Toàn bộ thí nghiệm (Baseline, VGG-CNN, VGG-CNN-SE, EfficientNet-B0 TL) cần dùng chung `train.csv`, `val.csv`, `test.csv` để so sánh công bằng.
 2. **Chọn đúng `norm_mode` theo loại mô hình:**
    - **Custom CNN (train từ đầu):** dùng mặc định `norm_mode="train"` (`TRAIN_RGB_MEAN/STD`).
-   - **ResNet18 Transfer Learning (pretrained ImageNet):** truyền `norm_mode="imagenet"` vào `create_dataloaders` hoặc `PlantVillageDataset`.
+   - **EfficientNet-B0 Transfer Learning (pretrained ImageNet):** truyền `norm_mode="imagenet"` vào `create_dataloaders` hoặc `PlantVillageDataset`.
    - **App / Inference / Grad-CAM (TV3):** nạp ánh xạ nhãn chuẩn từ `results/metrics/eda/class_mapping.json` (hoặc `datasets["train"].idx_to_class`).
 3. **Lưu ý xử lý mất cân bằng lớp (`21.11x`):** Lớp `Potato___healthy` chỉ có `106` ảnh train so với `2.245` ảnh của `Tomato__Tomato_YellowLeaf__Curl_Virus`. Nên dùng `datasets["train"].get_class_weights()` cho loss và đánh giá bằng **Macro-F1** bên cạnh Accuracy.
 4. **Kiểm tra môi trường PyTorch trên máy huấn luyện:** Trên máy Windows chuẩn bị dữ liệu hiện tại, chính sách *Windows Application Control* chặn nạp DLL `torch_python.dll` (`WinError 4551`), nên `PlantDataLoader` đã được xác minh chạy tốt với cả `num_workers=0` và `num_workers=2` (NumPy multiprocessing), còn luồng tích hợp thực tế với `torch.utils.data.DataLoader` cần được chạy kiểm chứng 1 batch ngay khi đưa sang máy train / Colab có PyTorch hoạt động bình thường.

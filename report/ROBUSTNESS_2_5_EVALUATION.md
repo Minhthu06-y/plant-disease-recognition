@@ -1,6 +1,6 @@
 # Đánh giá Độ bền vững, Kiểm thử Ngoài miền & Nghiên cứu Ablation (Mục 2.5)
 
-> Báo cáo tổng hợp kết quả thực nghiệm Mục 2.5 (25 điểm) chạy từ notebook [07_robustness_ablation.ipynb](../notebooks/07_robustness_ablation.ipynb) (inference-only trên GPU T4 Colab, không huấn luyện lại).
+> Báo cáo tổng hợp kết quả thực nghiệm Mục 2.5 (25 điểm) chạy từ notebook [05_robustness_ablation.ipynb](../notebooks/05_robustness_ablation.ipynb) (inference-only trên GPU T4 Colab, không huấn luyện lại).
 
 ## 1. Thiết lập thực nghiệm
 
